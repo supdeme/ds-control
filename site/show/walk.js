@@ -1,11 +1,12 @@
 // 离开桌面。她本来伏在桌上，脊柱是红的、弯的；手柄蹦进她手里，桌子用不着了，人往后一靠，脊柱直起来。
 // 坐了一阵，手柄自己开口（应用里真的会说的那句），她站起来伸个懒腰，拿着手柄往外走，按住触控板接着说。没有线。
-import { COPY, LANG } from './score.js'
+import { worded, COPY, LANG } from './score.js'
 import { ACID, INK, AMBER, ALERT, LEAN, clamp, lerp, part, out, inn, both, ring, spring, mix, blend, el, put, putGlyph, poly, svg, line, rise, fit, speech, sway, swim } from './kit.js'
 import { person, HER } from './people.js'
 
 const COME = 0.35, JUMP = 1.3, CATCH = 1.68, BELL = 2.75, SAY = 2.95, UP = 4.15, DROP = 5.15, HOLD = 5.55, OFF = 7.0, BYE = 8.1 // 视频在 BYE 之前就接着往下飞了；网页留下来，等手柄回到原位
-const SAID = COPY.stroll.flatMap((row, r) => [...row].map((_, i) => 5.75 + r * 0.62 + i * 0.52 / row.length)), TOLD = COPY.stand.flatMap((row, r) => [...row].map((_, i) => SAY + r * 0.34 + i * 0.32 / row.length)) // 说得快一点，两行都站稳了她才起来
+let SAID, TOLD
+worded(() => { SAID = COPY.stroll.flatMap((row, r) => [...row].map((_, i) => 5.75 + r * 0.62 + i * 0.52 / row.length)); TOLD = COPY.stand.flatMap((row, r) => [...row].map((_, i) => SAY + r * 0.34 + i * 0.32 / row.length)) }) // 说得快一点，两行都站稳了她才起来
 const SIT = 'sitting/baggy-pants', STAND = 'standing/baggy-pants'
 export const CUES = { COME, JUMP, CATCH, BELL, TOLD, UP, DROP, HOLD, SAID, BYE } // 配乐照着这些时刻走（music/music.mjs）
 

@@ -1,11 +1,13 @@
 // Free Dive：带手柄门禁的 Computer Use。Agent 拿着自己的光标在电脑上一步步干活：点开应用、拖动文件、按按钮。
 // 每动一下之前先停住，框住它要动的那一样，手柄“噔噔噔”敲三下等你点头：✕ 授权，它才真的点下去；○ 拒绝，它就动不了。
 // 每授权一步，就往下潜一层。
-import { COPY } from './score.js'
+import { worded, COPY } from './score.js'
 import { GLYPHS } from './glyph-data.js'
 import { ACID, INK, BLUE, VIOLET, AMBER, ALERT, KEY, lerp, part, out, inn, both, ring, spring, mix, blend, clamp, el, put, poly, svg, line, rise, fit, wide, sway, held, nudge } from './kit.js'
 
-const T = COPY.task, MOVE = [2.0, 4.0, 6.55, 8.35], ASK = [2.5, 4.5, 7.0, 8.8], YES = [3.3, 5.28, 7.72, 9.62], OPENED = 3.44, DRAG = [5.44, 6.2], PRESS = 7.86, SENT = 7.96, BYE = 11.1
+let T
+worded(() => { T = COPY.task })
+const MOVE = [2.0, 4.0, 6.55, 8.35], ASK = [2.5, 4.5, 7.0, 8.8], YES = [3.3, 5.28, 7.72, 9.62], OPENED = 3.44, DRAG = [5.44, 6.2], PRESS = 7.86, SENT = 7.96, BYE = 11.1
 const TRIPLE = [0, 0.19, 0.38], KNOCKS = ASK.flatMap(a => TRIPLE.map(t => a + t)) // 噔 噔 噔：应用里要确认时手上就是这三下
 const DONE = [OPENED + 0.3, DRAG[1] + 0.35, SENT + 0.1, 99], TAPS = YES.map((t, i) => [i === 3 ? 'circle' : 'cross', t, 0.2]), CLICKS = [OPENED - 0.06, DRAG[0] - 0.02, PRESS]
 const DEEP = [BLUE, '#0050cc', '#003c9e', '#07286b', INK], WIDE = 880 // 电脑屏幕按 880 宽来排，竖屏整块放大

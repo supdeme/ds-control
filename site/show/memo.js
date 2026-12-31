@@ -1,11 +1,15 @@
 // 随手记（Snap Memo）：双击 R1 开始录，说完再双击，整理成一张表，✕ 保存，这一条就成了仓库里的一个 issue。
-import { COPY, speak, LANG } from './score.js'
+import { worded, COPY, speak, LANG } from './score.js'
 import { GLYPHS } from './glyph-data.js'
 import { ACID, INK, PINK, lerp, part, out, inn, both, ring, spring, mix, blend, el, put, putGlyph, svg, line, rise, fit, speech, swim, sway, held, nudge, marks } from './kit.js'
 
-const REC = 1.3, STOP = 3.3, FORM = 3.42, SAVE = 4.2, FLY = 4.42, LAND = 4.95, BYE = 7.4, TAG = COPY.memoTags
-const TAPS = [['R1', 0.98, 0.1], ['R1', 1.18, 0.12], ['R1', 3.0, 0.1], ['R1', 3.2, 0.12], ['cross', SAVE - 0.06, 0.18]], LABEL = [[0.9, 1.6, 'R1', TAG.start], [2.92, 3.55, 'R1', TAG.stop], [SAVE - 0.12, SAVE + 0.4, 'cross', TAG.save]]
-const SAID = COPY.idea.flatMap((row, r) => speak([[row, r * 0.78]], REC + 0.12, 0.66 / row.length))
+const REC = 1.3, STOP = 3.3, FORM = 3.42, SAVE = 4.2, FLY = 4.42, LAND = 4.95, BYE = 7.4
+const TAPS = [['R1', 0.98, 0.1], ['R1', 1.18, 0.12], ['R1', 3.0, 0.1], ['R1', 3.2, 0.12], ['cross', SAVE - 0.06, 0.18]]
+let LABEL, SAID
+worded(() => {
+  const TAG = COPY.memoTags; LABEL = [[0.9, 1.6, 'R1', TAG.start], [2.92, 3.55, 'R1', TAG.stop], [SAVE - 0.12, SAVE + 0.4, 'cross', TAG.save]]
+  SAID = COPY.idea.flatMap((row, r) => speak([[row, r * 0.78]], REC + 0.12, 0.66 / row.length))
+})
 export const CUES = { TAPS, SAID, REC, STOP, FORM, SAVE, FLY, LAND } // 配乐照着这些时刻走（music/music.mjs）
 
 export function memo(back, front, pad) {

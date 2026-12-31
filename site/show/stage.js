@@ -5,7 +5,7 @@ import { createPad } from './pad.js'
 import { createTide } from './tide.js'
 import { createGlyphs, SETS, CLIPS } from './glyphs.js'
 import { HIT, TILT, ROLL, FREE, END, boardOf, unitOf, floaters, land, takeoff, afloat } from './smash.js'
-import { COPY, AGENT, GAP, PAGES, LENGTH, SPOKEN, SHOUTED, FOLD, GUARD, FLIGHTS, after, pageAt } from './score.js'
+import { worded, COPY, AGENT, GAP, PAGES, LENGTH, SPOKEN, SHOUTED, FOLD, GUARD, FLIGHTS, after, pageAt } from './score.js'
 import { surf, plunge, when, SURFACE } from './flight.js'
 import { BLUE, INK, ACID, VIOLET, GREY, ALERT, PAPER, PINK, AMBER, CYAN, LEAN, pale, clamp, lerp, part, out, inn, both, pop, ring, spring, knock, mix, blend, track, el, put, putGlyph, poly, clip, svg, line, rise, wide, ems, fit, speech, sway as floating } from './kit.js'
 import { pick } from './pick.js'
@@ -22,7 +22,8 @@ const BASE = [, , PAPER, BLUE, ALERT, CYAN, PAPER, PINK, INK, PAPER, BLUE] // �
 const WAVES = { 1: { colors: ['#ffffff', ACID, INK, '#ffffff', BLUE, PINK], icons: ['mouse-pointer-2', 'mic', 'terminal', 'hand', 'code-xml', 'keyboard', 'message-circle', 'move'] }, 5: { colors: ['#ffffff', INK, AMBER, PINK, '#ffffff', VIOLET], icons: ['bell', 'droplet', 'utensils', 'calendar-days', 'eye', 'clock', 'coffee', 'volume-2'] } } // 两次潮水各带什么来
 const POOL = { colors: ['#ffffff', '#8db9ff', ACID, '#ffffff', INK, '#5c9bff'], icons: ['check', 'shield-check', 'mouse-pointer-2', 'file-text', 'anchor', 'fish', 'waves', 'hand'] }
 
-const [HI, USER, USER0, PASS, PASS0, GO] = COPY.login, LOGIN = `<header></header><section><h3>${HI}</h3><label>${USER}</label><p>${USER0}</p><label>${PASS}</label><p>${PASS0}</p><button>${GO}</button></section>`
+let LOGIN
+worded(() => { const [HI, USER, USER0, PASS, PASS0, GO] = COPY.login; LOGIN = `<header></header><section><h3>${HI}</h3><label>${USER}</label><p>${USER0}</p><label>${PASS}</label><p>${PASS0}</p><button>${GO}</button></section>` })
 
 export async function createStage(root, { model = './pad.glb', foot = () => 0, code = false } = {}) { // foot：首屏底下要让出多少像素（网页在那里放安装提示词）；code：片尾放二维码（只有导出的片子要，网页上人已经在这了）
   root.classList.add('stage')
@@ -261,5 +262,5 @@ export async function createStage(root, { model = './pad.glb', foot = () => 0, c
     return P
   }
   addEventListener('resize', resize); resize()
-  return { draw, resize, LENGTH }
+  return { draw, resize, LENGTH, close() { removeEventListener('resize', resize); pad.close() } }
 }

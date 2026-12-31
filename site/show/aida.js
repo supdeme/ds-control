@@ -1,7 +1,7 @@
 // AIDA，Artificial Intelligence Digital Assistant：还是这只手柄。按 L1 + R1 叫出来，它翻个身落到对话窗上。
 // 第一句话改设置：一行行 dsctl 真的跑过去，每一行都当场改掉一样东西，最后一样是装备栏（loadout.js），配好了当场用一下。第二句话接管电脑（Free Diving…）。第三句话替你写。
 // 它的神态照应用里的 AIDA（ui/src/aida/moods.ts）：听、想、写、动手、做完，各有一个姿势。
-import { COPY, CLI, LANG } from './score.js'
+import { worded, COPY, CLI, LANG } from './score.js'
 import { GLYPHS } from './glyph-data.js'
 import { loadout, command, hub, stick, bump, LOADOUT } from './loadout.js'
 import { ACID, INK, ALERT, BLUE, PAPER, lerp, clamp, part, out, inn, both, ring, spring, mix, blend, el, put, poly, svg, line, rise, span, fit, sway, held, nudge, marks } from './kit.js'
@@ -9,7 +9,9 @@ import { ACID, INK, ALERT, BLUE, PAPER, lerp, clamp, part, out, inn, both, ring,
 const CALL = 0.95, OPEN = 1.4, ASK = [[1.95, 3.75], [16.65, 17.25], [20.45, 21.05]], RUN = [4.2, 5.55, 6.9, 8.3, 11.95], TWICE = 0.7, LOAD = 13.25, DONE = LOAD + LOADOUT.LONG, DIVE = 17.65, STEP = [17.95, 18.8, 19.6], SENT = 19.7, WRITE = 21.25, WROTE = 22.5, BYE = 23.7 // 每样设置停够一秒多，每套主题停 0.7 秒；LOAD 是装备栏那一段（loadout.js）
 const SHOW = [...RUN.map((t, i) => [t, RUN[i + 1] ?? LOAD]), [LOAD, LOAD + LOADOUT.HOLD], [LOAD + LOADOUT.HOLD, LOAD + LOADOUT.LET], [LOAD + LOADOUT.LET, DONE + 0.42], [ASK[1][0] + 0.1, SENT + 0.5], [ASK[2][0] + 0.1, BYE - 0.05]] // 右边那行大字：它正在帮你做什么
 export const CUES = { CALL, OPEN, ASK, RUN, TWICE, LOAD, DONE, DIVE, STEP, SENT, WRITE, WROTE, BYE } // 配乐照着这些时刻走（music/music.mjs）
-const TAPS = [['L1', CALL, 0.4], ['R1', CALL + 0.06, 0.34], ['R2', RUN[0] + 0.1, 0.42], ['L2', RUN[2] + 0.1, 0.42], ['square', RUN[2] + 0.24, 0.2], ['L2', LOAD + LOADOUT.HOLD, LOADOUT.LET - LOADOUT.HOLD], ['R2', LOAD + LOADOUT.HOLD, LOADOUT.LET - LOADOUT.HOLD], ['cross', STEP[0], 0.14], ['cross', STEP[1], 0.14], ['cross', STEP[2], 0.14]], LABEL = [[CALL - 0.1, CALL + 0.62, 'touch', COPY.aidaCall]]
+const TAPS = [['L1', CALL, 0.4], ['R1', CALL + 0.06, 0.34], ['R2', RUN[0] + 0.1, 0.42], ['L2', RUN[2] + 0.1, 0.42], ['square', RUN[2] + 0.24, 0.2], ['L2', LOAD + LOADOUT.HOLD, LOADOUT.LET - LOADOUT.HOLD], ['R2', LOAD + LOADOUT.HOLD, LOADOUT.LET - LOADOUT.HOLD], ['cross', STEP[0], 0.14], ['cross', STEP[1], 0.14], ['cross', STEP[2], 0.14]]
+let LABEL
+worded(() => { LABEL = [[CALL - 0.1, CALL + 0.62, 'touch', COPY.aidaCall]] })
 // 主题一套套换过去，手柄跟着换画法（ui/src/theme/presets.ts、ui/src/filter）。[底, 字, 纸, 板, 亮色, 画法]
 const THEMES = [['#c6ff1f', '#0a0a0a', '#f1efe4', '#0a0a0a', '#4a2bff', { mode: 'pixel' }], ['#e41f28', '#ffffff', '#ffffff', '#e41f28', '#19a8f0', { mode: 'dots' }], ['#020509', '#ddf7ff', '#04191e', '#04333b', '#19e3ff', { mode: 'line', slab: '#19e3ff', glow: '#0fb6cf' }], ['#14384a', '#d5e6ee', '#0a0f14', '#1d5068', '#ffb23e', { mode: 'holo', slab: '#6fd3f0', glow: '#2b8fb5' }], [INK, '#ffffff', '#141b3a', BLUE, ACID, null]], FIRST = [ALERT, '#ffffff', '#ffffff', BLUE, ACID, null]
 const MOODS = [[0, ''], [ASK[0][0] - 0.1, 'listening'], [ASK[0][1], 'thinking'], [RUN[0] - 0.2, 'acting'], [DONE, 'done'], [ASK[1][0] - 0.1, 'listening'], [ASK[1][1], 'thinking'], [DIVE, 'acting'], [SENT + 0.25, 'done'], [ASK[2][0] - 0.1, 'listening'], [ASK[2][1], 'writing'], [WROTE, 'done']]

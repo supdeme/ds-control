@@ -10,7 +10,11 @@
 import { curve, DIVE, SURGE } from './flight.js'
 
 const chosen = () => { if (typeof location === 'undefined') return null; const asked = new URLSearchParams(location.search).get('lang'); if (asked) return asked; try { return sessionStorage.getItem('lang') } catch { return null } }
-export const LANG = chosen() === 'en' ? 'en' : 'zh' // 网址里写的优先，其次是右上角点过的
+export let LANG = chosen() === 'en' ? 'en' : 'zh' // 网址里写的优先，其次是右上角点过的
+// 网页上换语言不重新载入：跟着文案走的东西都写在 worded 里，现在算一遍，换了语言再算一遍；然后舞台重新搭一个。
+const followers = []
+export const worded = act => { followers.push(act); act() }
+export const speakIn = lang => { LANG = lang; followers.forEach(act => act()) }
 
 const WORDS = {
   pain: { zh: ['我们伏案太久了。'], en: ['We’ve been hunched', 'over for too long.'] },
@@ -68,22 +72,26 @@ const WORDS = {
   foot: { zh: { friends: '友情链接', links: [['吴泰霖实验室', '西湖大学', 'https://ai4s.lab.westlake.edu.cn'], ['BuildArena', '大模型能不能造出一座桥、一辆车、一枚火箭？', 'https://build-arena.github.io'], ['原力引擎', 'UniForce AI', 'https://www.uniforceai.com/']], thanks: '鸣谢', words: 'DS Control 最早在原力引擎内部试用，谢谢大家早期的测试和反馈。' }, en: { friends: 'Friends', links: [['Tailin Wu Lab', 'Westlake University', 'https://ai4s.lab.westlake.edu.cn'], ['BuildArena', 'Can language models build a bridge, a car, a rocket?', 'https://build-arena.github.io'], ['UniForce AI', '原力引擎', 'https://www.uniforceai.com/']], thanks: 'Thanks', words: 'DS Control was first used and tested inside UniForce AI. Thank you to everyone there for the early feedback.' } },
   nav: { zh: ['滚动浏览', '播放影片', 'EN'], en: ['Scroll', 'Play film', '中文'] },
 }
-export const COPY = Object.fromEntries(Object.entries(WORDS).map(([key, both]) => [key, both[LANG]]))
+export let COPY
+worded(() => { COPY = Object.fromEntries(Object.entries(WORDS).map(([key, both]) => [key, both[LANG]])) })
 // stand 和喝水那两句，中英文都是应用里手柄真的会说的（assets/reminders/lines.json）；其余三句是用户用 dsctl alarm add 自己加的那种。
 
 // 真跑一次 Agent 的输出，原样；最后一句英文版是译文。[发出以后的钟（after）走到第几秒出来, 工具, 参数]
-export const AGENT = [
+export let AGENT
+worded(() => { AGENT = [
   [6.0, 'Glob', '**/*'], [6.25, 'Read', 'index.html'], [6.5, 'Read', 'styles/theme.css'], [6.75, 'Read', 'styles/button.css'], [7.0, 'Read', 'styles/login-old.css'],
   [7.5, 'Update', 'styles/theme.css'], [8.5, 'Update', 'styles/button.css'], [9.3, '', COPY.agentDone],
-]
+] })
 // 说出来的命令行：都是 dsctl 真有的写法
-export const CLI = ['dsctl trigger effect change my-wall firmer', 'dsctl cue change my-tap stronger', 'dsctl bind hold l2 then square keys cmd+t', 'dsctl theme use nightFlight', `dsctl alarm add every 45m --name ${COPY.water}`]
+export let CLI
+worded(() => { CLI = ['dsctl trigger effect change my-wall firmer', 'dsctl cue change my-tap stronger', 'dsctl bind hold l2 then square keys cmd+t', 'dsctl theme use nightFlight', `dsctl alarm add every 45m --name ${COPY.water}`] })
 
 /** 说话的节奏：每个字第几秒出口。words 是 [词, 第几秒]；词里紧、词间松，不是一下一下的节拍器 */
 export const speak = (words, start, gap = LANG === 'en' ? 0.02 : 0.05) => words.flatMap(([word, t]) => [...word].map((_, i) => start + t + i * gap))
-export const SPOKEN = LANG === 'en'
+export let SPOKEN
+worded(() => { SPOKEN = LANG === 'en'
   ? speak([['Make ', 0], ['the ', 0.1], ['login ', 0.18], ['page ', 0.32], ['dark.', 0.44], ['Match ', 0.76], ['the ', 0.88], ['button ', 0.95], ['too.', 1.1]], 1.25)
-  : speak([['把', 0], ['登录页', 0.08], ['改成', 0.28], ['深色，', 0.43], ['按钮', 0.76], ['也', 0.89], ['跟着', 0.97], ['换。', 1.12]], 1.25)
+  : speak([['把', 0], ['登录页', 0.08], ['改成', 0.28], ['深色，', 0.43], ['按钮', 0.76], ['也', 0.89], ['跟着', 0.97], ['换。', 1.12]], 1.25) })
 export const SHOUTED = [2.7, 3.08, 3.42, 3.72], FOLD = 4.28 // 喊出来的那几句第几秒蹦出来；松开触控板，它们也收成一行字
 
 // 发送走应用默认的三段回车保险（docs/USAGE.md 第 6 条，Configuration+Input.swift 的 returnArmDefault）：

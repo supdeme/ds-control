@@ -31,7 +31,8 @@ export async function createTower(root, { pages = './pages/', model = './pad.glb
   const terminal = p => sheet(W, H, g => { g.fillStyle = INK; g.fillRect(0, 0, W, H); g.textBaseline = 'middle'; g.font = '700 30px Code'; g.fillStyle = ACID; g.fillText('$ ' + p.run, 34, 50); g.font = '700 18px Code, Hei'; g.fillStyle = '#c9d3f2'; p.out.forEach((l, i) => g.fillText(l.trim(), 34, 102 + i * 30)) })
   const art = (await Promise.all(PAGES.map(p => p.file ? load(pages + p.file) : terminal(p)))).map(small), skins = art.map(a => pens.map(g => { const q = g.createPattern(a[1], 'repeat'); q.setTransform(new DOMMatrix([2, 0, 0, 2, -W / 2, -H / 2])); return q })) // 碎片身上还是那张截图
   const night = art.map(a => { const d = a[2].getContext('2d').getImageData(0, 0, 200, 125).data; let sum = 0; for (let i = 0; i < d.length; i += 40) sum += d[i] + d[i + 1] + d[i + 2]; return sum / (d.length / 40) < 240 }) // 深色的版本，板边也用深色
-  const words = COPY.tower.map(t => line(layer, 'title ink', t)), wheel = el('div', 'count', layer), unit = el('div', 'unit', layer), digits = Array.from({ length: 5 }, () => { const n = el('i', '', wheel); return { n, was: el('s', '', n), is: el('s', '', n) } })
+  let words = []; const say = () => { words.forEach(l => l.box.remove()); words = COPY.tower.map(t => line(layer, 'title ink', t)) }; say() // 换了语言，网页再叫一次 say
+  const wheel = el('div', 'count', layer), unit = el('div', 'unit', layer), digits = Array.from({ length: 5 }, () => { const n = el('i', '', wheel); return { n, was: el('s', '', n), is: el('s', '', n) } })
   let vw, vh, u, dpr, tall
   const resize = () => { const w = root.clientWidth, h = root.clientHeight; dpr = Math.min(2, devicePixelRatio || 1); tall = h > w * 1.05; u = tall ? w / 1080 : Math.min(w / 1600, h / 900); vw = w / u; vh = h / u; for (const c of [canvas, over]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr) } for (const l of [behind, layer]) l.style.transform = `translate(${w / 2}px,${h / 2}px) scale(${u})`; pad.resize(vw, vh, u * dpr) }
 
@@ -89,5 +90,5 @@ export async function createTower(root, { pages = './pages/', model = './pad.glb
     const ws = tall ? (COPY.tower.join('').length > 14 ? 72 : 88) : 84; words.forEach((l, i) => rise(l, 9, tx, tall ? -Y + 120 : -Y + 96 + i * ws * 1.2, ws)); if (tall) put(words[1].box, tx + words[0].box.offsetWidth, -Y + 120, 1)
   }
   new ResizeObserver(resize).observe(root); resize()
-  return { draw, resize, LOOP, still: HIT + 2.5 }
+  return { draw, resize, say, LOOP, still: HIT + 2.5 }
 }

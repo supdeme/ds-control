@@ -1,11 +1,15 @@
 // Hop 多机跳转：左边一台 macOS，右边一台 Windows。跟左边说一句，它干活；按住 L1 按 △，手柄跳到右边，再说一句，它也干活，左边没停。
 // 然后镜头拉远：一整排电脑，手柄在它们之间蹦来蹦去，踩到哪台哪台亮。
-import { COPY, AGENT, speak, LANG } from './score.js'
+import { worded, COPY, AGENT, speak, LANG } from './score.js'
 import { ACID, INK, CYAN, VIOLET, BLUE, lerp, part, out, inn, both, ring, spring, mix, blend, clamp, el, put, putGlyph, svg, line, rise, fit, speech, swim, sway, held, nudge, marks } from './kit.js'
 
 const TALK = [[1.75, 2.65], [4.1, 5.0]], HOP = 3.05, FAR = 5.95, BYE = 10.9, BOUNCE = [6.95, 7.8, 8.65, 9.5], ROUTE = [1, 2, 7, 5, 0], LEAP = 0.44 // 跳过去，停一下，再跳
-const TAPS = [['L1', HOP - 0.42, 0.62], ['triangle', HOP - 0.08, 0.18]], LABEL = [[TALK[0][0], TALK[0][1], 'touch', COPY.hold], [HOP - 0.42, HOP + 0.3, 'L1', COPY.hopKey], [TALK[1][0], TALK[1][1], 'touch', COPY.hold]]
-const WORDS = COPY.orders.map((t, i) => speak([[t, 0.06]], TALK[i][0], 0.72 / t.length))
+const TAPS = [['L1', HOP - 0.42, 0.62], ['triangle', HOP - 0.08, 0.18]]
+let LABEL, WORDS
+worded(() => {
+  LABEL = [[TALK[0][0], TALK[0][1], 'touch', COPY.hold], [HOP - 0.42, HOP + 0.3, 'L1', COPY.hopKey], [TALK[1][0], TALK[1][1], 'touch', COPY.hold]]
+  WORDS = COPY.orders.map((t, i) => speak([[t, 0.06]], TALK[i][0], 0.72 / t.length))
+})
 const JOBS = [[['Run', 'npm test'], ['Pass', '128 / 128'], ['Read', 'src/login.tsx'], ['Update', 'src/login.tsx'], ['Run', 'npm test'], ['Pass', '131 / 131']], [['Read', 'CHANGELOG.md'], ['Read', 'git log'], ['Write', 'CHANGELOG.md'], ['Update', 'README.md'], ['Read', 'docs/USAGE.md'], ['Update', 'docs/USAGE.md']]]
 const LOGO = { mac: '<svg viewBox="0 0 24 24" class="line-art"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/></svg>', win: '<svg viewBox="0 0 24 24"><path d="M2 2h9.4v9.4H2zM12.6 2H22v9.4h-9.4zM2 12.6h9.4V22H2zM12.6 12.6H22V22h-9.4z"/></svg>' }
 export const CUES = { TALK, WORDS, HOP, FAR, BOUNCE, LEAP, BYE } // 配乐照着这些时刻走（music/music.mjs）

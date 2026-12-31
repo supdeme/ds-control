@@ -1,12 +1,13 @@
 // 光标：手柄就是完整的鼠标。先是左摇杆推着光标自由走，按住 ✕ 拖动一张卡片；再是 Reach：双击 L1，能按的地方都亮出圆点，十字键一跳就到，✕ 打开。
-import { COPY } from './score.js'
+import { worded, COPY } from './score.js'
 import { GLYPHS } from './glyph-data.js'
 import { curve } from './flight.js'
 import { INK, ACID, BLUE, PAPER, VIOLET, ALERT, lerp, part, out, inn, both, ring, spring, blend, clamp, el, put, svg, line, rise, fit, wide, sway, held, nudge, marks, knock } from './kit.js'
 
 const GRAB = 2.5, DROP = 3.55, REACH = 4.28, OPEN = 6.22, BYE = 8.4
-const TAPS = [['cross', GRAB, DROP - GRAB], ['L1', 3.95, 0.12], ['L1', 4.18, 0.14], ['left', 4.95, 0.15], ['left', 5.3, 0.15], ['down', 5.65, 0.15], ['cross', 6.12, 0.2]], T = COPY.pickTags
-const LABEL = [[1.2, 2.3, 'L3', T.stick], [GRAB - 0.05, DROP + 0.05, 'cross', T.drag], [3.9, 4.75, 'L1', T.reach], [4.85, 5.95, 'down', T.pad], [6.04, 6.75, 'cross', T.open]]
+const TAPS = [['cross', GRAB, DROP - GRAB], ['L1', 3.95, 0.12], ['L1', 4.18, 0.14], ['left', 4.95, 0.15], ['left', 5.3, 0.15], ['down', 5.65, 0.15], ['cross', 6.12, 0.2]]
+let LABEL
+worded(() => { const T = COPY.pickTags; LABEL = [[1.2, 2.3, 'L3', T.stick], [GRAB - 0.05, DROP + 0.05, 'cross', T.drag], [3.9, 4.75, 'L1', T.reach], [4.85, 5.95, 'down', T.pad], [6.04, 6.75, 'cross', T.open]] })
 const CARDS = [[1, 0, ALERT, 'shield-check'], [1, 1, BLUE, 'sparkles'], [2, 0, '#0a8f5b', 'tag'], [0, 0, VIOLET, 'receipt'], [0, 1, INK, 'moon']] // [第几列, 第几行, 颜色, 图标]，顺序同 COPY.cards
 export const CUES = { TAPS, GRAB, DROP, OPEN, BYE } // 配乐照着这些时刻走（music/music.mjs）
 

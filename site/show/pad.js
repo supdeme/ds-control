@@ -125,6 +125,8 @@ export async function createPad(canvas, modelURL) {
         for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) { const i = (y * cw + x) * 4; if (px[i + 3] < 128) continue; const l = (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11) / 255, hot = px[i] - px[i + 2] > 90; pen.fillStyle = hot ? letters.acid : l > 0.3 ? letters.letter : '#77736a'; pen.fillText(ramp[l > 0.3 ? Math.min(9, 4 + Math.floor(l * 5.5)) : 3], (x + 0.5) * step, (y + 0.5) * step) }
       }
     },
+    /** 不要了：把显卡那一份还回去 */
+    close() { gl.dispose(); gl.forceContextLoss() },
     at: k => k === 'port' ? screen(port) : screen(keys[k][0].mesh),
   }
 }

@@ -1,13 +1,14 @@
 // 提醒：手柄自己会出声。喝水、吃饭、开会、歇眼睛，一声一换天：声波从手柄的喇叭里荡出来，把整个画面刷成新的颜色。
 // 喝水那句是应用自带的原话；吃饭、开会、歇眼睛是用户自己加的那种（dsctl alarm add at 12:00 --name …）。
-import { COPY, LANG } from './score.js'
+import { worded, COPY, LANG } from './score.js'
 import { GLYPHS } from './glyph-data.js'
 import { ACID, INK, BLUE, PAPER, AMBER, VIOLET, PINK, lerp, part, out, inn, both, ring, spring, mix, blend, el, put, putGlyph, svg, line, rise, fit, speech, swim, sway } from './kit.js'
 
 const AT = [0.95, 3.15, 5.35, 7.55], BYE = 9.95 // 一声提醒停两秒多：看得清图标，也读得完那句话
 const LOOK = [[BLUE, ACID, '#ffffff', 'droplet', 'circle'], [AMBER, '#ffffff', INK, 'utensils', 'square'], [VIOLET, PINK, '#ffffff', 'calendar-days', 'triangle'], ['#0a8f5b', ACID, '#ffffff', 'eye', 'cross']] // 底色、图形的颜色、字色、图标、垫在后面的图形
 const SHAPE = { circle: '<circle r="150"/>', square: '<rect x="-138" y="-138" width="276" height="276"/>', triangle: '<path d="M0-190 178 122H-178Z"/>', cross: '<path d="M-52-158H52V-52H158V52H52V158H-52V52H-158V-52H-52Z" transform="rotate(45)"/>' }
-const VOICE = COPY.bells.map(([, text], i) => [...text].map((_, k) => AT[i] + 0.5 + k * 0.85 / text.length))
+let VOICE
+worded(() => { VOICE = COPY.bells.map(([, text], i) => [...text].map((_, k) => AT[i] + 0.5 + k * 0.85 / text.length)) })
 export const CUES = { AT, VOICE, BYE } // 配乐照着这些时刻走（music/music.mjs）
 
 export function remind(back, front, pad, under) {
