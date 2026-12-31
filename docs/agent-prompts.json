@@ -2,14 +2,25 @@
   "note": "The one copy of every prompt people paste to their Agent. The website (site/) and both READMEs take their text from here, word for word. The commands behind them are in agent-skill/ds-control/references/.",
   "prompts": [
     {
-      "id": "install",
+      "id": "install-windows",
       "name": {
         "zh": "安装 DS Control",
         "en": "Install DS Control"
       },
       "text": {
-        "zh": "请在这台电脑上安装 DS Control，并完成设置，直到可以正常使用。它是一款免费的开源软件，可以用 PS5 手柄操作电脑。\n请先阅读这份说明，并按步骤执行：https://raw.githubusercontent.com/Lunar13737/ds-control/main/docs/agent-setup.md\n我没有相关经验。能由你完成的步骤请直接执行；需要我操作时，每次只说明一步，等我完成后再继续。",
-        "en": "Install DS Control on this computer and set it up until it works. It is free, open-source software that lets me run my computer with a PS5 controller.\nRead this guide first and follow it: https://raw.githubusercontent.com/Lunar13737/ds-control/main/docs/agent-setup.md\nI'm new to this. Do everything you can yourself. When you need me, tell me one step at a time and wait until I'm done."
+        "zh": "请在这台 Windows 电脑上安装 DS Control，并完成设置，直到可以正常使用。它是一款免费的开源软件，可以用 PS5 手柄操作电脑。\n请先阅读这份说明，并按步骤执行：https://raw.githubusercontent.com/Lunar13737/ds-control/main/docs/agent-setup.md\nDS Control 可能会被 Windows 拦下。需要我放行或关闭某项防护时，请先解释清楚：为什么会被拦、这一步会改变什么、有什么风险。原因是它免费、开源，但没有花钱买证书，所以系统不认识它；全部代码都公开在 https://github.com/Lunar13737/ds-control ，不放心可以逐行核对，也可以请你帮我检查。\n如果出现“Windows 已保护你的电脑”，请教我点击“更多信息 › 仍要运行”。如果是“智能应用控制”拦截，它无法单独放行，只能关闭：请停下来，解释之后告诉我在哪里关，由我决定并亲自操作。\n不要替我关闭系统防护，也不要改装其他软件来代替 DS Control。\n我没有相关经验。能由你完成的步骤请直接执行；需要我操作时，每次只说明一步，等我完成后再继续。",
+        "en": "Install DS Control on this Windows PC and set it up until it works. It is free, open-source software that lets me run my computer with a PS5 controller.\nRead this guide first and follow it: https://raw.githubusercontent.com/Lunar13737/ds-control/main/docs/agent-setup.md\nWindows may stop DS Control. Before I let it through or turn a protection off, explain why it was stopped, what the step changes and what the risk is. The reason: it is free and open source and has not paid for a certificate, so the system does not know it; all of its code is public at https://github.com/Lunar13737/ds-control and I can check every line, or ask you to.\nIf I see \"Windows protected your PC\", show me More info › Run anyway. If Smart App Control blocks it, there is no way to let one app through, only to turn it off: stop, explain, tell me where it is, and let me decide and do it myself.\nNever turn off a protection for me, and never install some other app in place of DS Control.\nI'm new to this. Do everything you can yourself. When you need me, tell me one step at a time and wait until I'm done."
+      }
+    },
+    {
+      "id": "install-mac",
+      "name": {
+        "zh": "安装 DS Control",
+        "en": "Install DS Control"
+      },
+      "text": {
+        "zh": "请在这台 Mac 电脑上安装 DS Control，并完成设置，直到可以正常使用。它是一款免费的开源软件，可以用 PS5 手柄操作电脑。\n请先阅读这份说明，并按步骤执行：https://raw.githubusercontent.com/Lunar13737/ds-control/main/docs/agent-setup.md\nDS Control 第一次打开会被 macOS 拦下。把它放进“应用程序”以后，需要运行这行命令来放行：\nxattr -dr com.apple.quarantine \"/Applications/DS Control.app\" && open \"/Applications/DS Control.app\"\n运行前请先向我解释，等我同意再运行：为什么会被拦、这行命令做了什么、有什么风险。原因是它免费、开源，但没有花钱买证书，所以系统不认识它；全部代码都公开在 https://github.com/Lunar13737/ds-control ，不放心可以逐行核对，也可以请你帮我检查。这行命令只去掉 DS Control 的下载标记，再打开它，不影响其他软件。\n不要关闭系统防护，也不要改装其他软件来代替 DS Control。\n我没有相关经验。能由你完成的步骤请直接执行；需要我操作时，每次只说明一步，等我完成后再继续。",
+        "en": "Install DS Control on this Mac and set it up until it works. It is free, open-source software that lets me run my computer with a PS5 controller.\nRead this guide first and follow it: https://raw.githubusercontent.com/Lunar13737/ds-control/main/docs/agent-setup.md\nmacOS stops DS Control the first time. Once it is in Applications, this line lets it through:\nxattr -dr com.apple.quarantine \"/Applications/DS Control.app\" && open \"/Applications/DS Control.app\"\nBefore you run it, explain it to me and wait for my yes: why it was stopped, what the line does and what the risk is. The reason: it is free and open source and has not paid for a certificate, so the system does not know it; all of its code is public at https://github.com/Lunar13737/ds-control and I can check every line, or ask you to. The line only takes the download mark off DS Control and opens it; other apps are not affected.\nNever turn off a protection, and never install some other app in place of DS Control.\nI'm new to this. Do everything you can yourself. When you need me, tell me one step at a time and wait until I'm done."
       }
     },
     {

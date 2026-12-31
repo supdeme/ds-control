@@ -1,5 +1,5 @@
 {
-  "note": "What each feature is, in words for someone who sees it for the first time. The website shows it behind the question mark. `keys` are the factory defaults. `prompt` is an id in docs/agent-prompts.json.",
+  "note": "What each feature is, in words for someone who sees it for the first time. The website shows it behind the question mark. `keys` are the factory defaults. `prompt` is an id in docs/agent-prompts.json; `install` stands for install-windows or install-mac, whichever system is chosen on the page.",
   "topics": [
     {
       "id": "about",

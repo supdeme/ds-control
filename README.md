@@ -29,14 +29,49 @@ Voice, haptics and adaptive triggers **all work over Bluetooth**. You can only r
 
 ## Let your Agent install it
 
-No command line needed. Press the copy button at the top right and send the whole text to your Agent. It installs DS Control, then walks you through it.
+No command line needed. Take the text for your system, press the copy button at its top right and send the whole text to your Agent. It installs DS Control, then walks you through it.
 
-<!-- prompt install -->
+**On Windows**
+
+<!-- prompt install-windows -->
 ```text
-Install DS Control on this computer and set it up until it works.
+Install DS Control on this Windows PC and set it up until it works.
 It is free, open-source software that lets me run my computer with a PS5 controller.
 Read this guide first and follow it:
 https://raw.githubusercontent.com/Lunar13737/ds-control/main/docs/agent-setup.md
+Windows may stop DS Control.
+Before I let it through or turn a protection off, explain why it was stopped, what the step changes and what the risk is.
+The reason:
+it is free and open source and has not paid for a certificate, so the system does not know it;
+all of its code is public at
+https://github.com/Lunar13737/ds-control and I can check every line, or ask you to.
+If I see "Windows protected your PC", show me More info › Run anyway.
+If Smart App Control blocks it, there is no way to let one app through, only to turn it off:
+stop, explain, tell me where it is, and let me decide and do it myself.
+Never turn off a protection for me, and never install some other app in place of DS Control.
+I'm new to this. Do everything you can yourself.
+When you need me, tell me one step at a time and wait until I'm done.
+```
+
+**On a Mac**
+
+<!-- prompt install-mac -->
+```text
+Install DS Control on this Mac and set it up until it works.
+It is free, open-source software that lets me run my computer with a PS5 controller.
+Read this guide first and follow it:
+https://raw.githubusercontent.com/Lunar13737/ds-control/main/docs/agent-setup.md
+macOS stops DS Control the first time.
+Once it is in Applications, this line lets it through:
+xattr -dr com.apple.quarantine "/Applications/DS Control.app" && open "/Applications/DS Control.app"
+Before you run it, explain it to me and wait for my yes:
+why it was stopped, what the line does and what the risk is. The reason:
+it is free and open source and has not paid for a certificate, so the system does not know it;
+all of its code is public at
+https://github.com/Lunar13737/ds-control and I can check every line, or ask you to.
+The line only takes the download mark off DS Control and opens it;
+other apps are not affected.
+Never turn off a protection, and never install some other app in place of DS Control.
 I'm new to this. Do everything you can yourself.
 When you need me, tell me one step at a time and wait until I'm done.
 ```
@@ -363,13 +398,15 @@ You need a DualSense (the PS5 controller) and one of these computers:
 2. **Install**:
    - **macOS**: open the DMG and drag DS Control onto Applications.
    - **Windows**: double-click the file and press **Install**.
-3. **Let it through**: the first time, your system will probably warn you. DS Control is free and has no certificate bought from Apple or Microsoft: the Mac app is signed with its own and not notarized by Apple, and the Windows app is not signed. Download it only from the release page above.
+3. **Let it through**: the first time, your system will probably warn you. DS Control is free and has no certificate bought from Apple or Microsoft: the Mac app is signed with its own and not notarized by Apple, and the Windows app is not signed. Your system stops it because it does not know who made it, not because it found something harmful. All of the code is in this repository, so you can check every line, or have your Agent do it. Download it only from the release page above.
    - **macOS**: after dragging it over, paste this line into Terminal and press Return. DS Control then opens by itself:
      ```sh
      xattr -dr com.apple.quarantine "/Applications/DS Control.app" && open "/Applications/DS Control.app"
      ```
      Your browser marks everything you download, and macOS stops marked apps that Apple has not checked. This line takes the mark off DS Control, opens it, and touches nothing else; the system's protection stays on. Rather not use Terminal? Open DS Control once, let macOS stop it, then go to System Settings › Privacy & Security › **Open Anyway**. To update later, leave DS Control running, open the new DMG and choose **Update**; nothing to let through again.
-   - **Windows**: **More info › Run anyway**.
+   - **Windows** has two different blocks:
+     - **“Windows protected your PC”**: choose **More info › Run anyway**.
+     - **Smart App Control blocked it**: here there is no “Run anyway”, and Windows [has no way to let a single app through](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions). DS Control only installs and runs with Smart App Control off: search Windows for **Smart App Control**, open it and choose **Off**. It protects the whole computer, so with it off other unknown apps are no longer stopped by it either. A recent Windows 11 lets you turn it back on, though it may then block DS Control again; an older one has to be reset or reinstalled first. Whether that is worth it is your call.
 4. **Connect the controller**: make sure its lights are off, then hold Create (the small button left of the touchpad) and PS together for 5 seconds until the light bar blinks. Choose DualSense Wireless Controller in your Bluetooth settings. A USB data cable works as well.
 5. **Pick your language**: the first time it opens (on Windows, in the installer), DS Control asks for Chinese or English. AIDA then shows you around in it.
 6. **Allow it**: on a Mac, allow Accessibility, Input Monitoring and Microphone when asked. Without them the controller cannot move the pointer or type. Windows only needs the microphone.

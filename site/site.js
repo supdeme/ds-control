@@ -5,30 +5,49 @@ import { createStage } from './show/stage.js'
 import { createTower } from './show/tower.js'
 import { FILM, LENGTH, LOOP, TOTAL, COPY, LANG, posAt, pageOf } from './show/score.js'
 import { WORDS } from './words.js'
-import { guide, asks } from './texts.js' // build.mjs 从 guide.json 和 docs/agent-prompts.json 生成
+import { guide, asks, files } from './texts.js' // build.mjs 从 guide.json、docs/agent-prompts.json 和最新的 Release 生成
 
 const T = Object.fromEntries(Object.entries(WORDS).map(([k, both]) => [k, both[LANG]])), REPO = 'https://' + COPY.repo, RELEASE = REPO + '/releases/latest'
 const TOPICS = guide.topics, PROMPT = Object.fromEntries(asks.prompts.map(p => [p.id, p.text[LANG]])), NAME = Object.fromEntries(asks.prompts.map(p => [p.id, p.name[LANG]]))
 const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)').matches
 const make = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) k in n && k !== 'list' ? n[k] = v : n.setAttribute(k, v); n.append(...kids.flat().filter(k => k != null && k !== false)); return n }
-const icon = name => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 24 24'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = { copy: '<rect x="8" y="8" width="13" height="13" rx="1.5"/><path d="M16 8V4.5A1.5 1.5 0 0 0 14.5 3h-10A1.5 1.5 0 0 0 3 4.5v10A1.5 1.5 0 0 0 4.5 16H8"/>', check: '<path d="m4 12.5 5 5L20 6.5"/>', x: '<path d="M5 5l14 14M19 5 5 19"/>', down: '<path d="M12 4v15M5 12.5l7 7 7-7"/>', out: '<path d="M7 17 17 7M8.5 7H17v8.5"/>', triangle: '<path d="M12 4.5 21 19.5H3z"/>', circle: '<circle cx="12" cy="12" r="8.5"/>', square: '<rect x="4" y="4" width="16" height="16"/>', up: '<path d="M12 20V5M5 11.5l7-7 7 7"/>' }[name]; return n }
+const icon = name => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 24 24'); n.setAttribute('aria-hidden', 'true'); n.innerHTML = { copy: '<rect x="8" y="8" width="13" height="13" rx="1.5"/><path d="M16 8V4.5A1.5 1.5 0 0 0 14.5 3h-10A1.5 1.5 0 0 0 3 4.5v10A1.5 1.5 0 0 0 4.5 16H8"/>', check: '<path d="m4 12.5 5 5L20 6.5"/>', x: '<path d="M5 5l14 14M19 5 5 19"/>', down: '<path d="M12 4v15M5 12.5l7 7 7-7"/>', out: '<path d="M7 17 17 7M8.5 7H17v8.5"/>', triangle: '<path d="M12 4.5 21 19.5H3z"/>', circle: '<circle cx="12" cy="12" r="8.5"/>', square: '<rect x="4" y="4" width="16" height="16"/>', windows: '<rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M12 3.5v17M3.5 12h17"/>', mac: '<path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/>', chevron: '<path d="m6 9.5 6 6 6-6"/>', up: '<path d="M12 20V5M5 11.5l7-7 7 7"/>' }[name]; return n }
 document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hans'; document.title = T.title
+
+// ── 哪个系统 ──
+// 安装提示词、自行安装的步骤都跟着它。先按浏览器猜，选过就记住；一处换了，别处一起换。
+const SYSTEMS = { windows: 'Windows', mac: 'macOS' }, followers = []
+let system = /Macintosh/.test(navigator.userAgent) ? 'mac' : 'windows'
+try { const kept = localStorage.getItem('system'); if (Object.hasOwn(SYSTEMS, kept)) system = kept } catch {}
+const follow = act => { followers.push(act); act() }
+const choose = next => { system = next; try { localStorage.setItem('system', next) } catch {} followers.forEach(act => act()) }
+const promptId = id => id === 'install' ? 'install-' + system : id
+/** 点开选系统：图标、名字。原生的下拉放不了图标 */
+const picker = () => {
+  const now = make('summary', { 'aria-label': T.system }), rows = Object.entries(SYSTEMS).map(([to, name]) => { const b = make('button', { type: 'button' }, icon(to), name); b.addEventListener('click', () => { choose(to); box.open = false; now.focus() }); follow(() => b.setAttribute('aria-pressed', String(to === system))); return b })
+  const box = make('details', { className: 'picker' }, now, make('div', {}, rows)); follow(() => { now.replaceChildren(icon(system), SYSTEMS[system], icon('chevron')); now.setAttribute('aria-label', T.system + ': ' + SYSTEMS[system]) })
+  addEventListener('click', e => { if (!box.contains(e.target)) box.open = false })
+  box.addEventListener('keydown', e => { if (e.key === 'Escape' && box.open) { e.stopPropagation(); box.open = false; now.focus() } })
+  return box
+}
+/** 直接下载最新版的那个文件，不经过发布页 */
+const download = to => { const a = make('a', { className: 'get', href: files[to] }, icon(to), make('span', {}, make('b', {}, T.get[to]), make('small', {}, T.runs[to]))); a.addEventListener('click', () => { choose(to); toast(T.got, [T.blocked, '#hand']) }); return a }
 
 // ── 复制 ──
 let hush
-const toast = (words, link) => { const box = $('toast'); box.replaceChildren(make('p', {}, make('b', {}, words[0]), ' ' + words[1])); if (link) box.append(make('a', { href: '#agent' }, T.noAgent)); box.classList.add('on'); clearTimeout(hush); hush = setTimeout(() => box.classList.remove('on'), 7000) }
+const toast = (words, link) => { const box = $('toast'); box.replaceChildren(make('p', {}, make('b', {}, words[0]), ' ' + words[1])); if (link) box.append(make('a', { href: link[1] }, link[0])); box.classList.add('on'); clearTimeout(hush); hush = setTimeout(() => box.classList.remove('on'), 7000) }
 $('toast').addEventListener('click', () => $('toast').classList.remove('on'))
 async function copy(text, button, source) {
   let ok = false
   try { await navigator.clipboard.writeText(text); ok = true } catch { const t = make('textarea', { value: text, readOnly: true }); t.style.cssText = 'position:fixed;left:0;top:0;opacity:0'; document.body.append(t); t.select(); try { ok = document.execCommand('copy') } catch {} t.remove(); button.focus({ preventScroll: true }) }
   if (!ok && source) { source.closest('details').open = true; getSelection().selectAllChildren(source) }
-  toast(ok ? T.toast : T.sorry, ok); const label = button.querySelector('span'), was = button.dataset.was ??= label.textContent
+  toast(ok ? T.toast : T.sorry, ok && [T.noAgent, '#agent']); const label = button.querySelector('span'), was = button.dataset.was ??= label.textContent
   button.style.minWidth = button.offsetWidth + 'px'; button.classList.toggle('done', ok); button.querySelector('svg').replaceWith(icon(ok ? 'check' : 'copy')); label.textContent = ok ? T.copied : T.failed
   clearTimeout(button.timer); button.timer = setTimeout(() => { button.classList.remove('done'); button.querySelector('svg').replaceWith(icon('copy')); label.textContent = button.dataset.was; delete button.dataset.was; button.style.minWidth = '' }, 2600)
 }
-const copier = (id, words = T.copy, source = null) => { const b = make('button', { type: 'button', className: 'copy' }, icon('copy'), make('span', {}, words)); b.addEventListener('click', () => copy(PROMPT[id], b, source)); return b }
+const copier = (id, words = T.copy, source = null) => { const b = make('button', { type: 'button', className: 'copy' }, icon('copy'), make('span', {}, words)); b.addEventListener('click', () => copy(PROMPT[promptId(id)], b, source)); return b }
 /** 一条提示词：名称，旁边一个复制按钮；全文收着，想看再展开 */
-const prompt = id => { const text = make('p', { className: 'text' }, PROMPT[id]); return make('div', { className: 'prompt' }, make('div', { className: 'one' }, make('b', {}, NAME[id]), copier(id, T.copy, text)), make('details', {}, make('summary', {}, T.whole), text)) }
+const prompt = id => { const text = make('p', { className: 'text' }), fill = () => { text.textContent = PROMPT[promptId(id)] }; id === 'install' ? follow(fill) : fill(); return make('div', { className: 'prompt' }, make('div', { className: 'one' }, make('b', {}, NAME[promptId(id)]), id === 'install' && picker(), copier(id, T.copy, text)), make('details', {}, make('summary', {}, T.whole), text)) }
 
 // ── 一个功能的详细说明：网页里两处用它，动画旁边和下面的清单 ──
 const SHAPE = { '✕': 'x', '○': 'circle', '△': 'triangle', '□': 'square', '↓': 'down', '↑': 'up' }
@@ -49,7 +68,7 @@ const inLanguage = next => { const url = new URL(location.href); url.searchParam
 const pressed = (id, words, act) => { const b = make('button', { type: 'button', id }, words); b.addEventListener('click', act); return b }
 $('menu').append(pressed('play', T.play, () => film(!playing)), make('a', { href: '#install' }, T.install), make('a', { href: '#all', className: 'wide' }, T.all), make('a', { href: REPO, target: '_blank', rel: 'noopener', className: 'wide' }, 'GitHub'))
 { const b = pressed('lang', T.other, () => { const next = LANG === 'en' ? 'zh' : 'en'; try { sessionStorage.setItem('lang', next); localStorage.setItem('lang', next); sessionStorage.setItem('at', scrollY < P() * (TOTAL - 0.5) ? scrollY / P() : ['install', 'all', 'worry', 'why', 'tower', 'foot'].findLast(id => $(id).getBoundingClientRect().top < innerHeight / 2) ?? '') ; } catch {} location.replace(inLanguage(next)) }); b.setAttribute('aria-label', T.otherLabel); $('menu').append(b) }
-$('hello').append(make('h1', { className: 'sr' }, COPY.sub), copier('install', T.demoInstall), make('p', { className: 'lead' }, T.hello))
+$('hello').append(make('h1', { className: 'sr' }, COPY.sub), make('div', { className: 'install' }, copier('install', T.demoInstall), picker()), ...Object.keys(SYSTEMS).map(download), make('p', { className: 'lead' }, T.hello))
 $('wait').textContent = T.wait
 
 // ── 底下那条栏 ──
@@ -76,19 +95,23 @@ function toggle(on, focus = true) {
   open = on; $('guide').hidden = !on; document.body.classList.toggle('guiding', on); what.setAttribute('aria-expanded', on); if (on) { fill(); if (focus) $('guide').querySelector('h2').focus({ preventScroll: true }) } else { held = null; if (focus) what.focus({ preventScroll: true }) }
   size()
 }
-what.addEventListener('click', () => toggle(!open)); demo.addEventListener('click', () => copy(PROMPT[topic.prompt], demo)); next.addEventListener('click', () => go(1))
+what.addEventListener('click', () => toggle(!open)); demo.addEventListener('click', () => copy(PROMPT[promptId(topic.prompt)], demo)); next.addEventListener('click', () => go(1))
 addEventListener('keydown', e => { if (e.key === 'Escape') { if (playing) film(false); else if (open) toggle(false) } else if (e.key === '?' && scrollY < stageEnd()) toggle(!open) })
 
 // ── 下面几块 ──
 {
-  const [head, ...need] = T.need, [who, say, agents] = T.getAgent, [own, steps, get] = T.byHand
+  const [head, ...need] = T.need, [who, say, agents] = T.getAgent, own = T.byHand, way = make('div')
+  follow(() => way.replaceChildren(
+    make('ol', {}, own.steps[system].map(t => make('li', {}, [t].flat().map((part, i) => part.href ? [' ', make('a', { href: part.href, target: '_blank', rel: 'noopener' }, part.words)] : i ? make('code', {}, part) : part).flat()))),
+    make('p', { className: 'gets' }, download(system), make('a', { href: RELEASE, target: '_blank', rel: 'noopener' }, own.older, icon('out')))))
+  const pair = make('div', { className: 'pair' }, Object.entries(SYSTEMS).map(([to, name]) => { const b = make('button', { type: 'button' }, icon(to), name); b.addEventListener('click', () => choose(to)); follow(() => b.setAttribute('aria-pressed', String(to === system))); return b }))
   $('install').append(make('div', { className: 'in' },
     make('h2', {}, T.setup),
     make('ol', { className: 'steps' }, T.steps.map(([a, b]) => make('li', {}, make('b', {}, a), make('p', {}, b)))),
-    make('div', { className: 'sendbox' }, prompt('install'), make('div', { className: 'need' }, make('b', {}, head), need.map(t => make('span', {}, t)))),
+    make('div', { className: 'sendbox' }, prompt('install'), make('div', { className: 'need' }, make('b', {}, head), need.map(t => make('span', {}, Array.isArray(t) ? [icon(t[0]), t[1]] : t)))),
     make('div', { className: 'ways' },
       make('section', { id: 'agent' }, make('h3', {}, who), make('p', {}, say), make('ul', {}, agents.map(([name, note, href]) => make('li', {}, make('a', { href, target: '_blank', rel: 'noopener' }, name, icon('out')), make('span', {}, note))))),
-      make('section', { id: 'hand' }, make('h3', {}, own), make('ol', {}, steps.map(t => make('li', {}, [t].flat().map((part, i) => i ? make('code', {}, part) : part)))), make('a', { className: 'button', href: RELEASE, target: '_blank', rel: 'noopener' }, get, icon('out'))))))
+      make('section', { id: 'hand' }, make('h3', {}, own.title), pair, way, make('p', { className: 'whyblock' }, own.why[0], ' ', make('a', { href: REPO, target: '_blank', rel: 'noopener' }, own.why[1]))))))
   const rows = TOPICS.filter(t => !['about', 'end'].includes(t.id)).map(t => {
     const body = make('div', { className: 'body', id: 'more-' + t.id, hidden: true }), more = make('button', { type: 'button', className: 'ask-it', 'aria-expanded': 'false', 'aria-controls': body.id }, make('i', {}, '?'), make('span', {}, make('b', {}, t.name[LANG]), make('small', {}, t.line[LANG])))
     more.addEventListener('click', () => { const on = body.hidden; if (on && !body.firstChild) body.append(...explain(t)); body.hidden = !on; more.setAttribute('aria-expanded', on) })

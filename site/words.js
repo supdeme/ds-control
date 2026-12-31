@@ -1,31 +1,39 @@
 // 网页自己的字，中英一对。宣传片里已经有的（标语、每节标题、页脚）在 show/score.js；每个功能的详细说明在 guide.json；提示词在 docs/agent-prompts.json。
 /** Takes the download's mark off this one app and opens it (docs/INSTALL.md). */
 const MAC_LET = 'xattr -dr com.apple.quarantine "/Applications/DS Control.app" && open "/Applications/DS Control.app"'
+const FAQ = 'https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions'
 export const WORDS = {
   title: { zh: 'DS Control：用 PS5 手柄操作电脑', en: 'DS Control: run your computer with a PS5 controller' },
   play: { zh: '播放影片', en: 'Play film' }, stop: { zh: '停止播放', en: 'Stop' }, install: { zh: '安装', en: 'Install' }, all: { zh: '全部提示词', en: 'All prompts' }, other: { zh: 'EN', en: '中文' }, otherLabel: { zh: 'Switch to English', en: '切换到中文' },
   wait: { zh: '正在加载动画', en: 'Loading the animation' },
-  hello: { zh: '发送给你的 Agent，即可完成安装', en: 'Paste it to your Agent. It installs everything' },
+  hello: { zh: '把提示词发送给你的 Agent，或下载后自行安装', en: 'Paste the prompt to your Agent, or download and install it yourself' },
   copy: { zh: '复制', en: 'Copy' }, copied: { zh: '已复制', en: 'Copied' }, failed: { zh: '请手动复制', en: 'Copy it by hand' },
   toast: { zh: ['提示词已复制。', '粘贴到你的 Agent 并发送。'], en: ['Copied.', 'Open your Agent, paste, send.'] }, noAgent: { zh: '还没有 Agent？', en: 'No Agent yet?' },
   sorry: { zh: ['浏览器未允许自动复制。', '文字已选中，请手动复制。'], en: ['Your browser blocked the copy.', 'The text is selected. Copy it yourself.'] },
+  system: { zh: '电脑系统', en: 'Your computer' }, get: { zh: { windows: '下载 Windows 版', mac: '下载 macOS 版' }, en: { windows: 'Download for Windows', mac: 'Download for macOS' } }, runs: { zh: { windows: '64 位 Windows 11', mac: 'Apple Silicon，macOS 14 起' }, en: { windows: '64-bit Windows 11', mac: 'Apple silicon, macOS 14+' } },
+  got: { zh: ['正在下载。', '如果系统不让打开，'], en: ['Downloading.', 'If your system won’t open it,'] }, blocked: { zh: '看这里', en: 'look here' },
   demo: { zh: '复制演示提示词', en: 'Copy demo prompt' }, demoInstall: { zh: '复制安装提示词', en: 'Copy install prompt' }, more: { zh: '向下滚动，浏览功能', en: 'Scroll to see what it does' },
   close: { zh: '收起说明', en: 'Close' }, whole: { zh: '查看全文', en: 'Read it in full' }, keys: { zh: '按键操作', en: 'Which buttons' }, ask: { zh: '常见问题', en: 'You may wonder' },
   try: { zh: '由你的 Agent 演示', en: 'Have your Agent show you' }, tryInstall: { zh: '发送给你的 Agent', en: 'Send this to your Agent' }, needs: { zh: '需要先安装 DS Control。', en: 'Install DS Control first.' }, sections: { zh: '功能', en: 'Features' },
 
   setup: { zh: '一段提示词，完成安装。', en: 'One message sets it up.' },
   steps: {
-    zh: [['复制', '点击下方的“复制”按钮。'], ['发送', '粘贴到电脑上的 Agent，例如 Claude Code、Codex。'], ['按提示操作', 'Agent 会完成下载、安装和检查。需要你授予系统权限时，它会逐步说明。']],
-    en: [['Copy', 'Press the Copy button below.'], ['Paste', 'Send it to the Agent on your computer, such as Claude Code or Codex.'], ['Follow along', 'It downloads, installs and checks. When the system needs you to click Allow, it tells you where, step by step.']],
+    zh: [['复制', '选择你的电脑系统，点击“复制”。'], ['发送', '粘贴到电脑上的 Agent，例如 Claude Code、Codex。'], ['按提示操作', 'Agent 会完成下载、安装和检查。需要你授予系统权限时，它会逐步说明。']],
+    en: [['Copy', 'Choose your system and press Copy.'], ['Paste', 'Send it to the Agent on your computer, such as Claude Code or Codex.'], ['Follow along', 'It downloads, installs and checks. When the system needs you to click Allow, it tells you where, step by step.']],
   },
-  need: { zh: ['使用要求', 'PS5 的 DualSense 手柄', 'Mac：Apple 芯片，macOS 14 或更高版本', 'Windows：64 位 Windows 11'], en: ['You need', 'A PS5 DualSense controller', 'A Mac with Apple silicon, macOS 14 or later', 'or a 64-bit Windows 11 PC'] },
+  need: { zh: ['使用要求', 'PS5 的 DualSense 手柄', ['windows', 'Windows：64 位 Windows 11'], ['mac', 'Mac：Apple Silicon 芯片，macOS 14 或更高版本']], en: ['You need', 'A PS5 DualSense controller', ['windows', 'A 64-bit Windows 11 PC'], ['mac', 'or a Mac with Apple silicon, macOS 14 or later']] },
   getAgent: {
     zh: ['还没有 Agent？', 'Agent 是能够代替你操作电脑的 AI。选择一款安装，再返回这里复制提示词。', [['DeepSeek Harness', '提供桌面应用，无需命令行，适合初次使用', 'https://www.deepseek.com/en/download/'], ['Codex', '使用 ChatGPT 账号登录', 'https://github.com/openai/codex'], ['Claude Code', '需要付费的 Claude 账号', 'https://code.claude.com/docs/en/setup']]],
     en: ['No Agent yet?', 'An Agent is an AI that can work your computer for you. Pick one, install it, then come back for the message.', [['DeepSeek Harness', 'A desktop app, no command line. Good for a first try', 'https://www.deepseek.com/en/download/'], ['Codex', 'Sign in with your ChatGPT account', 'https://github.com/openai/codex'], ['Claude Code', 'Needs a paid Claude account', 'https://code.claude.com/docs/en/setup']]],
   },
+  /** 自行安装：每个系统一份。一步是一段字，或 [字, 要粘贴的命令]，或 [字, { 链接的字, 网址 }] */
   byHand: {
-    zh: ['自行安装', ['在下载页获取文件：Mac 选择 .dmg，Windows 选择 .exe。', 'Mac：打开文件，把 DS Control 拖进“应用程序”。Windows：双击文件，点「安装」。', '首次打开时系统会显示警告，因为软件没有购买苹果和微软的开发者证书。Windows 请点击“更多信息 › 仍要运行”。', ['Mac 请先在“终端”里运行下面这一行，DS Control 就会打开。它只去掉 DS Control 的下载标记，不改系统的其他保护。不想用终端，也可以在被拦后前往“系统设置 › 隐私与安全性”，点击“仍要打开”。', MAC_LET], '在 Mac 上，按提示允许辅助功能、输入监控和麦克风权限。'], '前往下载页'],
-    en: ['Rather do it yourself?', ['Get the file from the download page: .dmg for Mac, .exe for Windows.', 'Mac: open it and drag DS Control onto Applications. Windows: double-click the file and press Install.', 'The system warns you the first time, because we did not buy a certificate from Apple or Microsoft. On Windows, choose More info › Run anyway.', ['On a Mac, run this line in Terminal and DS Control opens. It takes the download mark off DS Control and changes nothing else. Rather not? Let macOS stop it once, then choose Open Anyway in System Settings › Privacy & Security.', MAC_LET], 'On a Mac, allow Accessibility, Input Monitoring and Microphone when asked.'], 'Go to downloads'],
+    zh: { title: '自行安装', older: '全部版本', why: ['系统为什么会拦：DS Control 免费、开源，没有花钱向苹果和微软买证书，系统不认识它。全部代码都是公开的，不放心可以逐行核对。', '查看代码'], steps: {
+      windows: ['点击下方按钮下载，然后双击打开文件，点击“安装”。', '如果出现“Windows 已保护你的电脑”，点击“更多信息 › 仍要运行”。', ['如果提示被“智能应用控制”阻止，就没有“仍要运行”可点，只有关闭它才能安装。它保护的是整台电脑，关闭后其他未知软件也不再被它拦截；较新的 Windows 11 可以重新打开，较旧的需要重置或重装系统。是否关闭由你决定。', { words: '微软的说明', href: FAQ }], '决定关闭的话：在 Windows 的搜索框里搜“智能应用控制”，打开它，选择“关闭”，再重新打开安装文件。'],
+      mac: ['点击下方按钮下载，打开文件，把 DS Control 拖进“应用程序”。', ['在“终端”里运行下面这一行，DS Control 就会打开。它只去掉 DS Control 的下载标记，不改系统的其他保护。', MAC_LET], '不想用终端，也可以先打开一次，被拦后前往“系统设置 › 隐私与安全性”，点击“仍要打开”。', '按提示允许辅助功能、输入监控和麦克风权限。'] } },
+    en: { title: 'Rather do it yourself?', older: 'All versions', why: ['Why your system stops it: DS Control is free and open source, and we did not buy a certificate from Apple or Microsoft, so the system does not know it. All of the code is public; you can check every line.', 'See the code'], steps: {
+      windows: ['Download it with the button below, double-click the file and press Install.', 'If you see "Windows protected your PC", choose More info › Run anyway.', ['If Smart App Control blocked it, there is no Run anyway, and it only installs with that turned off. It protects the whole computer, so other unknown apps are then no longer stopped by it either. A recent Windows 11 lets you turn it back on; an older one has to be reset or reinstalled. It is your call.', { words: 'What Microsoft says', href: FAQ }], 'If you decide to: search Windows for "Smart App Control", open it, choose Off, then open the installer again.'],
+      mac: ['Download it with the button below, open the file and drag DS Control onto Applications.', ['Run this line in Terminal and DS Control opens. It takes the download mark off DS Control and changes nothing else.', MAC_LET], 'Rather not use Terminal? Open it once, let macOS stop it, then choose Open Anyway in System Settings › Privacy & Security.', 'Allow Accessibility, Input Monitoring and Microphone when asked.'] } },
   },
   list: { zh: '选择功能，由 Agent 演示。', en: 'Pick one. Your Agent will show you.' }, listSub: { zh: '复制提示词并发送给 Agent，它会现场演示，并教你如何使用。', en: 'Copy a prompt and send it to your Agent. It does it on the spot, then teaches you.' }, about: { zh: '这是什么', en: 'What is this' },
   worry: { zh: '使用前的常见疑问', en: 'Fair questions, first time' },

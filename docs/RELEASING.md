@@ -6,7 +6,8 @@ For the maintainer. A release is a tag `v<VERSION>` on `main`, a package for eac
 
 - **The app**: push the tag. [package.yml](../.github/workflows/package.yml) makes both packages, writes `SHA256SUMS.txt` and
   leaves a **draft** release. Read it, then press Publish.
-- **The website**: [site.yml](../.github/workflows/site.yml) puts it out after a merge to `main`. In Settings › Pages, Source is
+- **The website**: [site.yml](../.github/workflows/site.yml) puts it out after a merge to `main`, and again when a release is
+  published, edited or deleted, because its download buttons point at the packages of the newest one. In Settings › Pages, Source is
   “GitHub Actions”.
 
 ## What is new
@@ -92,6 +93,7 @@ what would go out.
 ### The website
 
 1. `node scripts/publish-by-hand.mjs site`. It replaces the branch `gh-pages` with the page made from the current commit.
+   Run it again after publishing a release: the download buttons point at the packages that were newest when the page was made.
 2. The first time: Settings › Pages › Source “Deploy from a branch”, branch `gh-pages`, folder `/ (root)`.
 
 The branch has a `.nojekyll` file, so GitHub [puts the files out without a build](https://github.blog/changelog/2024-07-08-pages-legacy-worker-sunset),

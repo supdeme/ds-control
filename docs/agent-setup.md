@@ -11,7 +11,12 @@ its first-run guide, and want you to finish the setup. Many of them have never h
   one step at a time, say exactly where to click, and wait for their answer.
 - Speak the user's language, in short sentences. Never ask them to type a command.
 - Download only from the addresses in this file, or from the vendor's own site.
-- Never turn off a system protection (Gatekeeper, SmartScreen, SIP, driver signing), and never type or ask for a password or a key.
+- Never turn off a system protection (Gatekeeper, SmartScreen, Smart App Control, SIP, driver signing), and never type or ask for a password or a key.
+- **If DS Control cannot be installed, stop and say why.** Never install another program in its place (Steam, a key mapper, another
+  controller tool), even if it can also move the pointer with a controller. The user asked for DS Control; anything else is a new
+  question for them. The same goes for changing the installer, signing it yourself or looking for another way past a block.
+- **Explain every block before anyone gets past it**, on macOS and on Windows alike, in the user's words and before the step: why the
+  system stopped it, what the step changes, what the risk is. The facts are under “Why the system stops it” in section 1.
 - Before something that needs an administrator, costs money or replaces what the user already has, say what it is and wait for a yes.
 - Before you start, tell the user in a few sentences what you will install and what will need them. What each permission is for and
   where their data goes: <https://github.com/Lunar13737/ds-control/blob/main/docs/PRIVACY.md>. The browser extension, the keyboard
@@ -47,17 +52,49 @@ answer, tell the user and stop; do not take the app from anywhere else.
 2. macOS, updating: leave DS Control running and open the DMG. It asks whether to update; the user chooses **Update**, it reopens
    by itself, and step 3 is not needed. A running version before 0.6.5 does not ask: have the user quit it and go on as below.
    macOS, first time: open the DMG; the user drags **DS Control** onto **Applications** in its window
-   (an update asks whether to replace the old one: yes), then opens it from Applications. The first time it asks for the language, then
+   (an update asks whether to replace the old one: yes). Step 3 opens it. The first time it asks for the language, then
    for an administrator password for the Bluetooth driver: the user types it.
    Windows: run the file; the user presses **Install** in its window. DS Control needs no
    administrator, but its installer also offers the keyboard driver of section 3, which does, and then a restart: tell the user
    both first and let them answer. After the restart DS Control opens by itself.
-3. The app is free and has no certificate from Apple or Microsoft (on macOS it is signed with its own and not notarized; on Windows
-   it is not signed), so the system may stop it the first time. Say so before it happens. The user decides and clicks: on macOS, System Settings › Privacy & Security › **Open Anyway**
-   (there for about an hour after macOS stopped it), or this line in Terminal, which takes the download's mark off this one app and opens it:
-   `xattr -dr com.apple.quarantine "/Applications/DS Control.app" && open "/Applications/DS Control.app"`; on
-   Windows, **More info › Run anyway**. Do not remove the quarantine mark or change any security setting for them.
+3. Let it through. Explain first (“Why the system stops it”, below), then:
+   - **macOS**: once DS Control is in Applications, tell the user that you need to run this line to be able to open it, and what it does: it takes the
+     download's mark off this one app and opens it. It changes no setting and gives no permission. **Run it when they say yes:**
+     `xattr -dr com.apple.quarantine "/Applications/DS Control.app" && open "/Applications/DS Control.app"`
+     Only for this app, from the release above, with a sum that matched. If they would rather click: open it once, then System Settings ›
+     Privacy & Security › **Open Anyway** (there for about an hour after macOS stopped it).
+   - **Windows**: the user clicks **More info › Run anyway**, unless it is Smart App Control that stopped it (below).
 4. Run the check again.
+
+**Why the system stops it.** Tell the user, in your own words and in their language:
+
+- DS Control is free and open source, and nobody paid Apple or Microsoft for a certificate. On macOS it is signed with its own certificate and
+  not notarized; on Windows it is not signed. The system stops it because it does not know who made it, not because it found something harmful.
+- All of its code is public: <https://github.com/Lunar13737/ds-control>. They can check every line, or ask you to look through it with them.
+- Say the risk as it is: letting it through means trusting this project instead of Apple's or Microsoft's check. Matching the sum shows that the
+  file arrived whole, not who made it. If they are not comfortable, they can stop here.
+
+**Windows: Smart App Control.** This is not the “Windows protected your PC” message (SmartScreen). It blocks unsigned apps it does not
+know, offers no “Run anyway”, and [cannot be bypassed for one app](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions).
+You can see beforehand whether it is on, without changing anything:
+
+```powershell
+(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy').VerifiedAndReputablePolicyState   # 0 off, 1 on, 2 evaluation: blocks nothing yet
+```
+
+If it is on, or has blocked the installer, stop and tell the user:
+
+- DS Control is not signed, so it can only be installed and run on this computer with Smart App Control off.
+- It protects the whole computer: with it off, other unknown apps are no longer stopped by it either. Microsoft Defender Antivirus and
+  SmartScreen stay on.
+- A Windows 11 with recent updates can turn it back on, but it may then block DS Control again. An older one, or one with optional
+  diagnostic data off, may have to be reset or reinstalled first.
+- Where it is: search Windows for “Smart App Control” (“智能应用控制” in Chinese), open it and choose **Off**. If the search does not find it: Settings › Privacy & security › Windows Security › App & browser control › Smart App Control settings › **Off**.
+
+Then ask whether they want to. **They decide, and they turn it off themselves**; you may open the page for them
+(`start windowsdefender://smartapp/`), but never change the setting, in the registry or anywhere else. If they say no, end here:
+DS Control cannot be used on this computer for now, and nothing else needs to be installed. If they say yes, wait until they are done,
+then run the installer again.
 
 On macOS the user turns on DS Control in System Settings › Privacy & Security: **Accessibility**, **Input Monitoring** and
 **Microphone**. On Windows only the microphone matters: Settings › Privacy & security › Microphone, both "Microphone access" and

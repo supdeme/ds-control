@@ -29,14 +29,44 @@
 
 ## 由 Agent 安装
 
-无需了解命令行。点击右上角的复制按钮，将提示词发送给你的 Agent，它会完成安装，并逐步引导你使用。
+无需了解命令行。按你的电脑系统选择提示词，点击右上角的复制按钮，发送给你的 Agent，它会完成安装，并逐步引导你使用。
 
-<!-- prompt install -->
+**Windows 电脑**
+
+<!-- prompt install-windows -->
 ```text
-请在这台电脑上安装 DS Control，并完成设置，直到可以正常使用。
+请在这台 Windows 电脑上安装 DS Control，并完成设置，直到可以正常使用。
 它是一款免费的开源软件，可以用 PS5 手柄操作电脑。
 请先阅读这份说明，并按步骤执行：
 https://raw.githubusercontent.com/Lunar13737/ds-control/main/docs/agent-setup.md
+DS Control 可能会被 Windows 拦下。需要我放行或关闭某项防护时，请先解释清楚：
+为什么会被拦、这一步会改变什么、有什么风险。原因是它免费、开源，但没有花钱买证书，
+所以系统不认识它；全部代码都公开在 https://github.com/Lunar13737/ds-control ，
+不放心可以逐行核对，也可以请你帮我检查。
+如果出现“Windows 已保护你的电脑”，请教我点击“更多信息 › 仍要运行”。
+如果是“智能应用控制”拦截，它无法单独放行，只能关闭：请停下来，
+解释之后告诉我在哪里关，由我决定并亲自操作。
+不要替我关闭系统防护，也不要改装其他软件来代替 DS Control。
+我没有相关经验。能由你完成的步骤请直接执行；需要我操作时，每次只说明一步，
+等我完成后再继续。
+```
+
+**Mac**
+
+<!-- prompt install-mac -->
+```text
+请在这台 Mac 电脑上安装 DS Control，并完成设置，直到可以正常使用。
+它是一款免费的开源软件，可以用 PS5 手柄操作电脑。
+请先阅读这份说明，并按步骤执行：
+https://raw.githubusercontent.com/Lunar13737/ds-control/main/docs/agent-setup.md
+DS Control 第一次打开会被 macOS 拦下。把它放进“应用程序”以后，
+需要运行这行命令来放行：
+xattr -dr com.apple.quarantine "/Applications/DS Control.app" && open "/Applications/DS Control.app"
+运行前请先向我解释，等我同意再运行：为什么会被拦、这行命令做了什么、有什么风险。
+原因是它免费、开源，但没有花钱买证书，所以系统不认识它；全部代码都公开在
+https://github.com/Lunar13737/ds-control ，不放心可以逐行核对，也可以请你帮我检查。
+这行命令只去掉 DS Control 的下载标记，再打开它，不影响其他软件。
+不要关闭系统防护，也不要改装其他软件来代替 DS Control。
 我没有相关经验。能由你完成的步骤请直接执行；需要我操作时，每次只说明一步，
 等我完成后再继续。
 ```
@@ -358,13 +388,15 @@ https://raw.githubusercontent.com/Lunar13737/ds-control/main/docs/agent-setup.md
 2. **安装**：
    - **macOS**：打开 DMG，把 DS Control 拖进“应用程序”（Applications）。
    - **Windows**：双击下载的文件，点「安装」。
-3. **允许运行**：首次打开时，系统通常会显示警告。DS Control 是免费软件，没有购买苹果或微软的证书：Mac 版用自签名证书，没有经过苹果公证；Windows 版没有签名。请只从上面的发布页下载。
+3. **允许运行**：首次打开时，系统通常会显示警告。DS Control 是免费软件，没有购买苹果或微软的证书：Mac 版用自签名证书，没有经过苹果公证；Windows 版没有签名。系统拦它，是因为不认识它的作者，而不是发现了有害内容。全部代码都在这个仓库里，不放心可以逐行核对，也可以让你的 Agent 检查。请只从上面的发布页下载。
    - **macOS**：拖好以后，把这一行粘贴到“终端”里，按回车，DS Control 就会自己打开：
      ```sh
      xattr -dr com.apple.quarantine "/Applications/DS Control.app" && open "/Applications/DS Control.app"
      ```
      浏览器会给下载的东西做个记号，macOS 看到有记号、又没经过苹果检查的软件就会拦。这行命令只去掉 DS Control 身上的记号，再把它打开，不改别的，系统的保护照常开着。不想用终端的话：先打开一次 DS Control，被拦以后到系统设置 › 隐私与安全性，点**仍要打开**。以后更新时，让 DS Control 开着，打开新的 DMG，点**更新**就行，不用再放行。
-   - **Windows**：**更多信息 › 仍要运行**。
+   - **Windows** 有两种不同的拦截：
+     - **“Windows 已保护你的电脑”**：点击**更多信息 › 仍要运行**。
+     - **“智能应用控制”阻止了它**：这里没有“仍要运行”，Windows 也[不能单独放行某一个软件](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions)。只有关闭智能应用控制，DS Control 才能安装和运行：在 Windows 的搜索框里搜**智能应用控制**，打开它，选择**关闭**。它保护的是整台电脑，关闭后，其他未知软件也不再被它拦截。较新的 Windows 11 可以重新打开，但打开后可能再次拦截 DS Control；较旧的需要先重置或重装系统。是否关闭，请自行决定。
 4. **连接手柄**：先关闭手柄，再同时按住 Create（触控板左侧的小键）和 PS 键 5 秒，待灯条闪烁后，在电脑的蓝牙设置中选择 DualSense Wireless Controller。也可以使用数据线连接。
 5. **选择语言**：首次打开时（Windows 在安装时）先选中文或 English，AIDA 的新手引导和整个 DS Control 都用它。
 6. **授予权限**：在 Mac 上，按提示允许辅助功能、输入监控和麦克风。缺少这些权限，手柄无法移动光标或输入文字。Windows 只需要麦克风权限。

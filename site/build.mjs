@@ -12,7 +12,16 @@ const read = f => readFileSync(f, 'utf8'), swap = (text, from, to, file) => { if
 for (const f of ['index.html', 'site.css', 'site.js', 'words.js', 'fonts.css']) cpSync(join(here, f), join(out, f))
 cpSync(join(here, 'icons'), join(out, 'icons'), { recursive: true }) // node site/icons.mjs 生成
 for (const f of ['fonts', 'sound']) for (const n of readdirSync(join(here, f))) cpSync(join(here, f, n), join(out, f === 'sound' ? n : join(f, n)))
-writeFileSync(join(out, 'texts.js'), `export const guide = ${read(join(here, 'guide.json'))}\nexport const asks = ${read(join(root, 'docs/agent-prompts.json'))}\n`)
+// 下载按钮直接指向最新版的文件。文件名带版本号，所以生成网页时去问一次；发了新版，site.yml 会重新生成。
+//   在 GitHub Actions 里问不到就不出新网页，旧的留着；在自己电脑上问不到，按钮先去发布页。
+const REPO = 'Lunar13737/ds-control', files = { windows: `https://github.com/${REPO}/releases/latest`, mac: `https://github.com/${REPO}/releases/latest` }
+try {
+  const token = process.env.GITHUB_TOKEN, answer = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: token ? { authorization: `Bearer ${token}` } : {}, signal: AbortSignal.timeout(20000) })
+  if (!answer.ok) throw new Error(`GitHub 回了 ${answer.status}`)
+  const { assets } = await answer.json()
+  for (const [system, ending] of [['windows', '-windows-x64.exe'], ['mac', '.dmg']]) files[system] = assets.find(a => a.name.endsWith(ending))?.browser_download_url ?? (() => { throw new Error('最新版里没有 ' + ending) })()
+} catch (error) { if (process.env.GITHUB_ACTIONS) throw error; console.error('没拿到最新版的下载地址，下载按钮先去发布页：', error.message) }
+writeFileSync(join(out, 'texts.js'), `export const files = ${JSON.stringify(files)}\nexport const guide = ${read(join(here, 'guide.json'))}\nexport const asks = ${read(join(root, 'docs/agent-prompts.json'))}\n`)
 
 for (const f of readdirSync(SHOW)) if (/\.(js|css)$/.test(f)) cpSync(join(SHOW, f), join(out, 'show', f))
 for (const f of ['fonts', 'pages']) cpSync(join(SHOW, f), join(out, 'show', f), { recursive: true })
