@@ -8,18 +8,19 @@ export const CUES = { AIR, PEN, DICE, SHAKE, FPS, HITS, WON } // 配乐照着这
 const query = new URLSearchParams(location.search), exact = (query.has('film') || query.has('t')) && !query.has('play') // 导出：一帧都不能差，先全部解码好
 
 /** 一段画面：网页里就是一个 video 跟着钟放，导出时是一叠解好的帧 */
-function reel(parent, [name, start, count]) {
+const files = {} // 取过的留着，换语言又搭一次时不再取
+function reel(parent, [name, start, count], later) {
   const url = new URL(`./lab/${name}.mp4`, import.meta.url).href, video = document.createElement('video'), long = count / FPS; Object.assign(video, { muted: true, playsInline: true, preload: 'auto' }); video.className = 'reel'
-  const loaded = fetch(url).then(r => r.blob()).then(b => new Promise(r => { video.addEventListener('loadeddata', r, { once: true }); video.src = URL.createObjectURL(b) })) // 整个取回来再放：有的静态服务不支持跳着读
-  if (!exact) { parent.append(video); return { n: video, ready: null, show(t, on) { if (video.readyState < 2) return; if (!on) { if (!video.paused) video.pause(); return } const want = Math.min(t, long - 0.02); if (Math.abs(video.currentTime - want) > 0.15) video.currentTime = want; if (video.paused && t < long - 0.05) video.play().catch(() => {}) } } }
+  const get = () => files[name] ??= fetch(url).then(r => r.blob()).catch(error => { delete files[name]; throw error }), loaded = Promise.resolve(later).then(get).then(b => new Promise(r => { video.addEventListener('loadeddata', r, { once: true }); video.src = URL.createObjectURL(b) })) // 整个取回来再放：有的静态服务不支持跳着读
+  if (!exact) { loaded.catch(error => console.error(error)); parent.append(video); return { n: video, ready: null, show(t, on) { if (video.readyState < 2) return; if (!on) { if (!video.paused) video.pause(); return } const want = Math.min(t, long - 0.02); if (Math.abs(video.currentTime - want) > 0.15) video.currentTime = want; if (video.paused && t < long - 0.05) video.play().catch(() => {}) } } }
   const n = el('canvas', 'reel', parent), g = n.getContext('2d'), frames = []; n.width = 1200; n.height = 800
   const seek = t => new Promise(r => { video.addEventListener('seeked', r, { once: true }); video.currentTime = t })
   const ready = (async () => { await loaded; for (let i = 0; i < count; i++) { await seek((i + 0.5) / FPS); frames.push(await createImageBitmap(video)) } })()
   return { n, ready, show(t, on) { if (on && frames.length) g.drawImage(frames[Math.max(0, Math.min(count - 1, Math.floor(t * FPS + 1e-3)))], 0, 0) } }
 }
 
-export function lab(back, front, pad) {
-  const film = el('div', 'sec screen', back), root = el('div', 'sec', back), title = line(root, 'title', COPY.lab), names = COPY.labs.map(t => line(root, 'title', t)), hows = COPY.labHow.map(t => el('div', 'note', root, t)), reels = CLIPS.map(c => reel(film, c))
+export function lab(back, front, pad, under, tide, code, later) {
+  const film = el('div', 'sec screen', back), root = el('div', 'sec', back), title = line(root, 'title', COPY.lab), names = COPY.labs.map(t => line(root, 'title', t)), hows = COPY.labHow.map(t => el('div', 'note', root, t)), reels = CLIPS.map(c => reel(film, c, later))
   const buzz = svg(root, Array.from({ length: 6 }, () => `<path fill="none" stroke="${ACID}"/>`).join(''), 'cue').querySelectorAll('path')
   const hit = c => { const i = (c - DICE) * FPS; let v = 0; for (let k = Math.max(0, Math.floor(i) - 11); k <= i; k++) v = Math.max(v, (HITS[k] ?? 0) * (1 - (i - k) / 12)); return Math.min(1, v / 1.4) }
 

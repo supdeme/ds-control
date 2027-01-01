@@ -1,6 +1,9 @@
 // 拼出整个网页：node site/build.mjs [输出文件夹，默认 site/dist]。那个文件夹是静态的，放到哪都能开（GitHub Pages、任何静态服务）。
-//   先在 ui/ 里 npm ci：三维库 three 从 ui/node_modules 拿。
+//   先在 ui/ 里 npm ci：三维库 three 和拼脚本的 esbuild 从 ui/node_modules 拿。
 //   改了字（words.js、guide.json、show/score.js）以后，先 node site/fonts.mjs，字体只带用到的字。
+import { createHash } from 'node:crypto'
+import { createRequire } from 'node:module'
+import { gzipSync } from 'node:zlib'
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,7 +12,7 @@ const SHOW = join(here, 'show'), THREE = join(root, 'ui/node_modules/three')
 rmSync(out, { recursive: true, force: true }); mkdirSync(join(out, 'show/lab'), { recursive: true })
 const read = f => readFileSync(f, 'utf8'), swap = (text, from, to, file) => { if (!text.includes(from)) throw new Error(`${file} 变了，找不到：${from}`); return text.replace(from, () => to) }
 
-for (const f of ['index.html', 'site.css', 'site.js', 'words.js', 'fonts.css']) cpSync(join(here, f), join(out, f))
+for (const f of ['site.css', 'fonts.css']) cpSync(join(here, f), join(out, f))
 cpSync(join(here, 'icons'), join(out, 'icons'), { recursive: true }) // node site/icons.mjs 生成
 for (const f of ['fonts', 'sound']) for (const n of readdirSync(join(here, f))) cpSync(join(here, f, n), join(out, f === 'sound' ? n : join(f, n)))
 // 下载按钮直接指向最新版的文件。文件名带版本号，所以生成网页时去问一次；发了新版，site.yml 会重新生成。
@@ -21,21 +24,35 @@ try {
   const { assets } = await answer.json()
   for (const [system, ending] of [['windows', '-windows-x64.exe'], ['mac', '.dmg']]) files[system] = assets.find(a => a.name.endsWith(ending))?.browser_download_url ?? (() => { throw new Error('最新版里没有 ' + ending) })()
 } catch (error) { if (process.env.GITHUB_ACTIONS) throw error; console.error('没拿到最新版的下载地址，下载按钮先去发布页：', error.message) }
-writeFileSync(join(out, 'texts.js'), `export const files = ${JSON.stringify(files)}\nexport const guide = ${read(join(here, 'guide.json'))}\nexport const asks = ${read(join(root, 'docs/agent-prompts.json'))}\n`)
+const texts = `export const files = ${JSON.stringify(files)}\nexport const guide = ${read(join(here, 'guide.json'))}\nexport const asks = ${read(join(root, 'docs/agent-prompts.json'))}\n`
 
-for (const f of readdirSync(SHOW)) if (/\.(js|css)$/.test(f)) cpSync(join(SHOW, f), join(out, 'show', f))
 for (const f of ['fonts', 'pages']) cpSync(join(SHOW, f), join(out, 'show', f), { recursive: true })
-for (const f of ['air.mp4', 'dice.mp4', 'hits.js']) cpSync(join(SHOW, 'lab', f), join(out, 'show/lab', f))
-// 模型和轨迹收进一个脚本：有的静态服务不肯发 .glb、.bin
-const bins = Object.fromEntries(['pad.glb', 'pad-lite.bin', ...readdirSync(join(SHOW, 'tide')).map(f => 'tide/' + f)].map(f => [f, readFileSync(join(SHOW, f)).toString('base64')]))
-writeFileSync(join(out, 'show/bins.js'), `const BINS = ${JSON.stringify(bins, null, 1)}\nexport const bytes = f => Uint8Array.from(atob(BINS[f]), c => c.charCodeAt(0)).buffer\n`)
-let pad = read(join(SHOW, 'pad.js')), tide = read(join(SHOW, 'tide.js'))
-pad = `import { bytes } from './bins.js'\n` + swap(pad, 'loadAsync(modelURL)', `parseAsync(bytes('pad.glb'), '')`, 'pad.js')
-tide = `import { bytes as packed } from './bins.js'\n` + swap(tide, 'fetch(url(f)).then(a => a.arrayBuffer())', 'Promise.resolve(packed(f))', 'tide.js')
-writeFileSync(join(out, 'show/pad.js'), pad); writeFileSync(join(out, 'show/tide.js'), tide)
+for (const f of ['air.mp4', 'dice.mp4']) cpSync(join(SHOW, 'lab', f), join(out, 'show/lab', f))
+cpSync(join(SHOW, 'show.css'), join(out, 'show/show.css'))
 
-for (const [from, to] of [['build/three.module.min.js', 'three.module.min.js'], ['build/three.core.min.js', 'three.core.min.js'], ...['loaders/GLTFLoader.js', 'geometries/RoundedBoxGeometry.js', 'utils/BufferGeometryUtils.js', 'utils/SkeletonUtils.js'].map(f => ['examples/jsm/' + f, f])]) { mkdirSync(dirname(join(out, 'three', to)), { recursive: true }); cpSync(join(THREE, from), join(out, 'three', to)) }
-cpSync(join(THREE, 'LICENSE'), join(out, 'three/LICENSE.txt'))
+// 打开得快，靠三件事：脚本拼成一个，不用一层层地找下去；数据各自压好，开场只取用得到的；这两样和字体写进网页开头，一起先取。
+//   数据压好了再写成脚本：有的静态服务不肯发 .bin，也不压它。网址后面带内容的指纹，换了新版不会和旧的混着用。
+const mark = data => createHash('sha256').update(data).digest('hex').slice(0, 8), stamps = {}
+mkdirSync(join(out, 'show/data'))
+for (const f of ['pad.bin', 'pad-lite.bin', ...readdirSync(join(SHOW, 'tide')).map(f => 'tide/' + f)]) {
+  const name = f.replace('tide/', '').replace('.bin', '.js'), text = `export default '${gzipSync(readFileSync(join(SHOW, f)), { level: 9 }).toString('base64')}'\n`
+  writeFileSync(join(out, 'show/data', name), text); stamps[f] = `data/${name}?v=${mark(text)}`
+}
+const unpacked = `const AT = ${JSON.stringify(stamps)}
+export const bytes = async f => {
+  const { default: text } = await import(new URL('./' + AT[f], import.meta.url).href), raw = atob(text), data = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) data[i] = raw.charCodeAt(i)
+  return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+}`
+const { build } = createRequire(join(root, 'ui/node_modules/vite/package.json'))('esbuild') // vite 自己带的那个，不另外装
+await build({ entryPoints: [join(here, 'site.js')], outfile: join(out, 'show/app.js'), bundle: true, minify: true, format: 'esm', target: 'es2022', charset: 'utf8', nodePaths: [join(root, 'ui/node_modules')], logLevel: 'warning', plugins: [{ name: 'packed', setup(b) {
+  b.onLoad({ filter: /[\\/]show[\\/]bytes\.js$/ }, () => ({ contents: unpacked }))
+  b.onLoad({ filter: /[\\/]site[\\/]texts\.js$/ }, () => ({ contents: texts }))
+  b.onResolve({ filter: /^\.\/texts\.js$/ }, () => ({ path: join(here, 'texts.js') }))
+} }] })
+const app = 'show/app.js?v=' + mark(readFileSync(join(out, 'show/app.js'))), first = (href, more = '') => `<link rel="modulepreload" href="${href}"${more}>`, TALL = '(max-aspect-ratio: 20/21)' // 竖屏、横屏砸键盘的轨迹各一份，只先取用得到的
+const early = [first(app), first('show/' + stamps['pad.bin']), first('show/' + stamps['tide/smash-v.bin'], ` media="${TALL}"`), first('show/' + stamps['tide/smash-h.bin'], ` media="not all and ${TALL}"`),
+  ...['hei-900', 'hei-500', 'lat-900', 'lat-500', 'din-700', 'mono-700'].map(f => `<link rel="preload" href="show/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`)].join('\n')
+writeFileSync(join(out, 'index.html'), swap(swap(read(join(here, 'index.html')), '<!-- 开场要用的，一起先取：build.mjs 填在这里 -->', early, 'index.html'), 'src="show/app.js"', `src="${app}"`, 'index.html'))
 
 // 素材与许可：页脚链到这里。许可证原文都从仓库和装好的包里读，不另抄一份
 const html = text => text.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])

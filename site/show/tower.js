@@ -21,10 +21,10 @@ const SHARDS = Array.from({ length: N * 4 }, (_, n) => {
   return { k, pts, heart: [0, 1].map(j => pts.reduce((a, p) => a + p[j], 0) / 4), front: hash(n + 300) > 0.8, r: j => hash(n * 7 + j) }
 })
 
-export async function createTower(root, { pages = './pages/', model = './pad.glb' } = {}) {
+export async function createTower(root, { pages = './pages/' } = {}) {
   root.classList.add('stage')
   const behind = el('div', 'layer', root), field = createGlyphs(behind, () => 0, TOWER, CLEAR)
-  const canvas = el('canvas', '', root), middle = el('canvas', '', root), over = el('canvas', '', root), layer = el('div', 'layer', root), pad = await createPad(middle, model), pens = [canvas, over].map(c => c.getContext('2d'))
+  const canvas = el('canvas', '', root), middle = el('canvas', '', root), over = el('canvas', '', root), layer = el('div', 'layer', root), pad = await createPad(middle), pens = [canvas, over].map(c => c.getContext('2d'))
   const load = src => new Promise((ok, no) => { const m = new Image(); m.onload = () => ok(m); m.onerror = no; m.src = src })
   const sheet = (w, h, paint) => { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d')); return c }
   const small = m => { const a = sheet(400, 250, g => { g.imageSmoothingQuality = 'high'; g.drawImage(m, 0, 0, 400, 250) }); return [m, a, sheet(200, 125, g => { g.imageSmoothingQuality = 'high'; g.drawImage(a, 0, 0, 200, 125) })] } // 缩小了看不闪

@@ -155,12 +155,12 @@ function translate(lang) {
 }
 
 // ── 舞台 ──
-let turn = 0
+let turn = 0, landed; const later = new Promise(done => { landed = done }) // 开场演完，或者往下滚了：这时才取后面的视频、搭最底下那座塔，不和开场抢
 const watch = new ResizeObserver(() => size())
 /** 搭一个舞台，搭好了再换下原来的；中间又换了语言，这一个就不要了 */
 async function setStage() {
   const mine = ++turn, old = $('stage'), fresh = old.cloneNode(false); fresh.style.visibility = 'hidden'; old.after(fresh)
-  const made = await createStage(fresh, { foot: () => document.body.classList.contains('guiding') || playing != null ? 0 : foot.offsetHeight + 34 }).catch(error => { fresh.remove(); throw error })
+  const made = await createStage(fresh, { later, foot: () => document.body.classList.contains('guiding') || playing != null ? 0 : foot.offsetHeight + 34 }).catch(error => { fresh.remove(); throw error })
   if (mine !== turn) { made.close(); fresh.remove(); return }
   worked?.close(); watch.unobserve(old); old.remove(); fresh.style.visibility = ''; stage = worked = made; watch.observe(fresh); size()
 }
@@ -172,7 +172,7 @@ box.style.height = `calc(${TOTAL} * 100svh)`
 /** 播放影片：同一个舞台按时间走，配乐是成片那一条。放完、滚动或再点一下就回到网页 */
 function film(on) {
   if (!stage) return
-  if (on) { toggle(false, false); scrollTo({ top: 0, behavior: 'instant' }); sound ??= new Audio(`./film-${LANG}.mp3`); sound.currentTime = 0; sound.play().catch(() => {}); playing = performance.now() } else { playing = null; sound?.pause(); last = performance.now(); clock[0] = LENGTH[0] }
+  if (on) { landed(); toggle(false, false); scrollTo({ top: 0, behavior: 'instant' }); sound ??= new Audio(`./film-${LANG}.mp3`); sound.currentTime = 0; sound.play().catch(() => {}); playing = performance.now() } else { playing = null; sound?.pause(); last = performance.now(); clock[0] = LENGTH[0] }
   document.body.classList.toggle('playing', on); $('play').textContent = on ? T.stop : T.play; size()
 }
 const clock = LENGTH.map((n, i) => still && !i ? n : 0), age = LENGTH.map(() => 0), poster = [0, 3.8, 3.6, 5.9, 7.7, 8.4, 2.8, 6, 6.2, 2.4, 9.5]; let last = performance.now(), spin = 0
@@ -192,7 +192,7 @@ function frame(n) {
   if (under < P()) {
     const all = TOPICS.filter(t => pos >= t.at[0] && pos < t.at[1]); if (held && !all.includes(held)) held = null
     show(held ?? (all.length > 1 && !open && clock[4] > LOADED[0] && clock[4] < LOADED[1] ? all[1] : open && all.includes(topic) ? topic : all[0]))
-    document.body.classList.toggle('landed', clock[0] > 4.6 && pos < 0.16)
+    document.body.classList.toggle('landed', clock[0] > 4.6 && pos < 0.16); if (clock[0] > 5 || pos > 0.1) landed()
     stage?.draw(pos, clock, still ? 0 : n / 1000, still ? age.map(() => 9) : age)
   }
   const top = $('tower').getBoundingClientRect().top; if (tower && top < innerHeight && top > -innerHeight) { spin = still ? tower.still : (spin + dt) % tower.LOOP; tower.draw(spin) } else spin = 0
@@ -207,7 +207,7 @@ try {
   if (scrollY > innerHeight * 0.3) clock[0] = LENGTH[0]
   requestAnimationFrame(frame)
   document.body.dataset.ready = '1'
-  createTower($('tower'), { pages: './show/pages/', model: './show/pad.glb' }).then(t => { tower = t })
+  later.then(() => createTower($('tower'), { pages: './show/pages/' })).then(t => { tower = t; t.say() }).catch(error => console.error(error))
 } catch (error) { // 没有三维也要能装、能看懂
   console.error(error); document.body.classList.add('flat', 'landed'); toggle(false, false); $('wait').textContent = T.flat; document.body.dataset.ready = '1'
 }

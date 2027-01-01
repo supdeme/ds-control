@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DS Control</title>
+<title>DS Control: run your computer with a PS5 controller</title>
 <link rel="icon" href="icons/icon-96.png" type="image/png" sizes="96x96">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -12,13 +12,13 @@
 <meta name="google-site-verification" content="Ua_4SwtkexRNW64MtJpX-ovSDOFbLdpUQlsfekwzVLc">
 <!--
   网页。动画就是宣传片那一套（show/），这里只加它旁边的东西：安装提示词、底下那条说明栏、小问号展开的说明、装好它、全部提示词。
-  不直接打开这个文件：先 node site/build.mjs，它把动画、字体和三维库拼进 site/dist，那个文件夹就是整个网页。
+  不直接打开这个文件：先 node site/build.mjs，它把脚本拼成一个（show/app.js），和数据、字体一起放进 site/dist，那个文件夹就是整个网页。
 -->
 <script>
   // 第一次来的人按浏览器的语言；点过右上角就记住。score.js 从这里读。
   try { if (!sessionStorage.getItem('lang')) sessionStorage.setItem('lang', localStorage.getItem('lang') || (/^zh/i.test(navigator.language) ? 'zh' : 'en')) } catch {}
 </script>
-<script type="importmap">{ "imports": { "three": "./three/three.module.min.js", "three/addons/": "./three/" } }</script>
+<!-- 开场要用的，一起先取：build.mjs 填在这里 -->
 <link rel="stylesheet" href="show/show.css">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="site.css">
@@ -41,6 +41,6 @@
 <section id="tower" aria-hidden="true"></section>
 <footer id="foot"></footer>
 <div id="toast" role="status"></div>
-<script type="module" src="site.js"></script>
+<script type="module" src="show/app.js"></script>
 </body>
 </html>

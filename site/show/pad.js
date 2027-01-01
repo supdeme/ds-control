@@ -1,10 +1,9 @@
 // 三维的东西：手柄和键帽。全是平涂：三个台阶的明暗，暗面带一点身后那块颜色，影子是一块硬的色块。
 import * as THREE from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mix, lerp } from './kit.js'
 import { KEYS } from './smash.js'
-import { splitDualSenseIntoParts, applyRoles } from './dualsense-parts.js' // 应用自己的代码：哪块是白壳、黑芯、灯条，和怎么拆成一个个键
+import { padParts } from './pad-parts.js'
 
 const DEPTH = 2600 // 镜头离画面多远（和画面同一个单位）。z = 0 的平面上，一个单位正好是一个单位
 const PART = { up: 'dpadUp', down: 'dpadDown', left: 'dpadLeft', right: 'dpadRight', triangle: 'buttonY', circle: 'buttonB', cross: 'buttonA', square: 'buttonX', touch: 'touchpad',
@@ -16,7 +15,7 @@ const BANDS = `float d = dot(normalize(vN), normalize(vec3(-0.42, 0.72, 0.56))),
 const color = c => new THREE.Color(c)
 const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s) }
 
-export async function createPad(canvas, modelURL) {
+export async function createPad(canvas) {
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true })
   gl.setClearColor(0, 0); gl.autoClear = false
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 100, 8000); camera.position.z = DEPTH
@@ -57,15 +56,17 @@ export async function createPad(canvas, modelURL) {
   const silhouette = new THREE.MeshBasicMaterial({ color: '#000' })
 
   // ── 手柄 ──
-  const gltf = await new GLTFLoader().loadAsync(modelURL), sources = []
-  gltf.scene.traverse(o => { if (o.isMesh) sources.push(o.geometry) }); applyRoles(sources)
-  const { parts } = splitDualSenseIntoParts(gltf.scene)
-  gltf.scene.traverse(o => { if (!o.isMesh) return; if (o.name.startsWith('dualsense-glow')) { o.visible = false; return } if (!o.geometry.getAttribute('dsRole')) o.geometry.setAttribute('dsRole', new THREE.BufferAttribute(new Float32Array(o.geometry.getAttribute('position').count).fill(1), 1)); o.material = padMaterial() })
-  const box = new THREE.Box3().setFromObject(gltf.scene), size = box.getSize(new THREE.Vector3())
-  gltf.scene.position.sub(box.getCenter(new THREE.Vector3()))
-  const model = new THREE.Group(), pad = new THREE.Group(); model.add(gltf.scene); model.scale.setScalar(1 / size.x); model.rotation.y = Math.PI; pad.add(model); scene.add(pad)
-  const keys = {}; for (const k in PART) keys[k] = (parts.get(PART[k]) ?? []).map(({ mesh }) => ({ mesh, z: mesh.position.z }))
-  const port = new THREE.Object3D(); port.position.set(0, size.y / size.x * 0.36, -0.04); pad.add(port) // 插线的口：手柄上沿正中
+  const { frame, size: [wide, high], mid, meshes } = await padParts(), body = new THREE.Group(), inner = new THREE.Group(), byInput = {} // 哪块是白壳、黑芯、灯条，怎么拆成一个个键：pack-pad.mjs 事先用应用自己的代码算好了
+  inner.matrixAutoUpdate = false; inner.matrix.fromArray(frame); body.add(inner); body.position.set(...mid).negate()
+  for (const { input, at, lines, position, normal, roles, index } of meshes) {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(normal, 3)); g.setAttribute('dsRole', new THREE.BufferAttribute(roles, 1)); g.setIndex(new THREE.BufferAttribute(index, 1))
+    const mesh = new THREE.Mesh(g, padMaterial()); inner.add(mesh); if (!input) continue
+    mesh.position.set(...at); (byInput[input] ??= []).push(mesh)
+    if (lines) { const l = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(lines), 3)), new THREE.LineBasicMaterial({ color: '#464b55', transparent: true, opacity: 0.96 })); l.renderOrder = 85; mesh.add(l) } // 键上印的 △○×□
+  }
+  const model = new THREE.Group(), pad = new THREE.Group(); model.add(body); model.scale.setScalar(1 / wide); model.rotation.y = Math.PI; pad.add(model); scene.add(pad)
+  const keys = {}; for (const k in PART) keys[k] = (byInput[PART[k]] ?? []).map(mesh => ({ mesh, z: mesh.position.z }))
+  const port = new THREE.Object3D(); port.position.set(0, high / wide * 0.36, -0.04); pad.add(port) // 插线的口：手柄上沿正中
 
   // ── 键盘：61 个键帽 ──
   const shapes = new Map(), capShape = w => {

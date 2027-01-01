@@ -25,7 +25,7 @@ const POOL = { colors: ['#ffffff', '#8db9ff', ACID, '#ffffff', INK, '#5c9bff'], 
 let LOGIN
 worded(() => { const [HI, USER, USER0, PASS, PASS0, GO] = COPY.login; LOGIN = `<header></header><section><h3>${HI}</h3><label>${USER}</label><p>${USER0}</p><label>${PASS}</label><p>${PASS0}</p><button>${GO}</button></section>` })
 
-export async function createStage(root, { model = './pad.glb', foot = () => 0, code = false } = {}) { // foot：首屏底下要让出多少像素（网页在那里放安装提示词）；code：片尾放二维码（只有导出的片子要，网页上人已经在这了）
+export async function createStage(root, { foot = () => 0, code = false, later } = {}) { // later：开场演完就兑现的一个承诺，后面才用到的画面等它兑现再取；不给就全部到齐才算搭好（导出的片子要）。 foot：首屏底下要让出多少像素（网页在那里放安装提示词）；code：片尾放二维码（只有导出的片子要，网页上人已经在这了）
   root.classList.add('stage')
   const back = el('div', 'layer', root), canvas = el('canvas', '', root), front = el('div', 'layer', root)
   const paint = svg(back, `<rect id="f0"/><polygon id="slash"/><polygon id="f1" fill="${ACID}"/><polygon id="f2" fill="${VIOLET}"/>${BASE.map((c, n) => `<polygon id="f${n + 1}" fill="${c}"/>`).join('')}`), $ = id => paint.querySelector('#' + id)
@@ -44,7 +44,8 @@ export async function createStage(root, { model = './pad.glb', foot = () => 0, c
   const buzz = svg(front, Array.from({ length: 4 }, () => `<path fill="none" stroke="${ACID}" stroke-width="16"/>`).join(''), 'cue'), buzzPaths = [...buzz.querySelectorAll('path')], pulse = svg(front, `<circle fill="none" stroke="${VIOLET}"/>`, 'cue').firstChild
   const guards = COPY.guard.map(([key, verb], i) => { const n = el('div', 'guard', front), face = cls => { const f = el('div', cls, n); el('b', '', f, key); el('span', '', f, verb); return f }; face('idle'); const over = face('full'); return { n, over, notch: i === 2 ? el('i', '', n) : null } }), guardSub = el('div', 'note', front, COPY.guardSub)
   const tag = el('div', 'tag cue', front)
-  const pad = await createPad(canvas, model), tide = await createTide(pad.scene, pad.shared), sections = [pick, dive, aida, hop, remind, memo, lab, walk, finale].map((make, i) => make(back, front, pad, unders[i + 2], tide, code)) // 第二节往后，一节一个文件
+  const pad = await createPad(canvas), tide = await createTide(pad.scene, pad.shared, root.clientHeight > root.clientWidth * 1.05), sections = [pick, dive, aida, hop, remind, memo, lab, walk, finale].map((make, i) => make(back, front, pad, unders[i + 2], tide, code, later)) // 第二节往后，一节一个文件
+  if (later) tide.rest.catch(error => console.error(error)); else await tide.rest
   await Promise.all(sections.map(sec => sec.ready))
 
   let vw = 1920, vh = 1080, lift = 0, tall = false, drifting = new Map(), canon = {}
